@@ -1411,7 +1411,7 @@ function build(d){
     function pct(c){ var p = c / total * 100; return (p < 10 ? p.toFixed(1) : Math.round(p)) + '%'; }
     cards.push({id:'models', theme:'ink', tease:'You had a favourite. Obviously.', viz:VIZ.models(list.map(function(m){ return m.count; }), cols, [Math.round(share) + '%', mp.name]), html:
       ''+
-      '<div class="mname mt2"><span class="serif" style="font-size:' + fit(mp.name.length, 22, .5, mp.ver ? 56 : 84) + '">' + ltrs(mp.name, 300, 70) + '</span>' + (mp.ver ? '<span class="num a pop"' + D(900) + '>' + esc(mp.ver) + '</span>' : '') + '</div>' +
+      '<div class="mname mt2"><span class="serif" style="font-size:' + fit((mp.name + (mp.ver ? ' ' + mp.ver : '')).length, 22, .5, 84) + '">' + ltrs(mp.name + (mp.ver ? '\u00A0' + mp.ver : ''), 300, 70) + '</span></div>' +
       '<p class="aside mt2 a"' + D(1300) + '>answered <b class="num">' + Math.round(share) + '%</b> of ' + (N(T.claude_replies) ? '<b class="num">' + int(T.claude_replies) + '</b>' : 'all') + ' replies. ' + (share > 50 ? 'You have a favourite, and it shows.' : 'You like to keep your options open.') + '</p>' +
       '<canvas class="viz mt2" style="min-height:34cqw" role="img" aria-label="Share of replies per model, as a ring of dots"></canvas>' +
       '<ul class="mleg mt2">' + list.map(function(m, i){ return '<li class="a" style="--d:' + (2200 + i*110) + 'ms"><i style="background:' + cols[i] + '"></i><span class="n">' + esc(m.name) + '</span><span class="p">' + pct(m.count) + '</span></li>'; }).join('') + '</ul>'});
