@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F1EA">
-<title>Claude Wrapped: your year with Claude Code, wrapped</title>
-<meta name="description" content="Type /wrapped in Claude Code and get a tap-through story of your year: hours together, your API-value multiplier, streaks, top projects and your Claude personality. Free, open, and built entirely on your machine.">
+<title>Make your own Claude Wrapped: your year with Claude</title>
+<meta name="description" content="Your year with Claude, as a tap-through story: streaks, top projects and your Claude personality. Type /wrapped in Claude Code, or add the skill in claude.ai and ask for it on web, desktop or mobile. Free and open.">
 <link rel="canonical" href="https://claudewrapped.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Claude Wrapped">
 <meta property="og:url" content="https://claudewrapped.xyz/">
-<meta property="og:title" content="Claude Wrapped: your year with Claude Code, wrapped">
-<meta property="og:description" content="Type /wrapped in Claude Code and get a tap-through story of your year. Free, open, and built entirely on your machine.">
+<meta property="og:title" content="Make your own Claude Wrapped">
+<meta property="og:description" content="Type /wrapped in Claude Code, or ask for it in claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
 <meta property="og:image" content="https://claudewrapped.xyz/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Claude Wrapped: your year with Claude Code, wrapped">
-<meta name="twitter:description" content="Type /wrapped in Claude Code and get a tap-through story of your year. Free, open, and built entirely on your machine.">
+<meta name="twitter:title" content="Make your own Claude Wrapped">
+<meta name="twitter:description" content="Type /wrapped in Claude Code, or ask for it in claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
 <meta name="twitter:image" content="https://claudewrapped.xyz/og.png">
 <meta name="twitter:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -87,9 +87,19 @@ kbd{font:500 .88em var(--mono);letter-spacing:-.02em;padding:.14em .45em;border-
   box-shadow:4px 4px 0 rgba(245,241,234,.24);transition:transform .2s var(--out),box-shadow .2s var(--out)}
 .go:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(245,241,234,.24)}
 .go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(245,241,234,.24)}
-.start small{margin-top:16px;font:500 11px/1.6 var(--mono);letter-spacing:.01em;color:rgba(245,241,234,.55);max-width:44em}
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}
+.ctas .go{margin-top:0;display:inline-flex;align-items:center;gap:10px}
+.go i{font-style:normal}
+.go.alt{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1px rgba(245,241,234,.34)}
+.go.alt:hover{transform:none;box-shadow:inset 0 0 0 1px rgba(245,241,234,.7)}
+.go.alt:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px rgba(245,241,234,.7)}
+.go kbd{font:500 10px var(--mono);letter-spacing:.06em;text-transform:lowercase;padding:3px 6px;border-radius:3px;background:rgba(245,241,234,.12);color:rgba(245,241,234,.72)}
+.howto{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:4;text-align:center;font:500 11px/1.6 var(--mono);letter-spacing:.01em;color:rgba(245,241,234,.6);opacity:0;transition:opacity .5s ease;pointer-events:none}
+.howto.on{opacity:1}
+@media (pointer:coarse){.go kbd{display:none}}
+@media (max-width:520px){.ctas{flex-direction:column;align-items:stretch;width:min(100%,300px)}.ctas .go{justify-content:center}}
 
-@media (max-height:480px){.start p{display:none}.start h1{font-size:clamp(1.15rem,5.6vh,1.6rem)}.go{margin-top:12px;padding:10px 18px;font-size:12px}.start small{margin-top:10px;font-size:10px}.fact{top:calc(50px + var(--strip))}}
+@media (max-height:480px){.start p{display:none}.start h1{font-size:clamp(1.15rem,5.6vh,1.6rem)}.go{padding:10px 18px;font-size:12px}.ctas{margin-top:12px}.fact{top:calc(50px + var(--strip))}}
 
 /* month cards */
 .fact{position:absolute;left:50%;top:calc(58px + var(--strip));z-index:4;width:min(88vw,520px);margin-left:calc(min(88vw,520px) / -2);background:var(--paper);color:var(--ink);border:1px solid rgba(31,30,28,.22);border-radius:3px;padding:16px 20px 17px;
@@ -144,11 +154,28 @@ kbd{font:500 .88em var(--mono);letter-spacing:-.02em;padding:.14em .45em;border-
 .then{margin-top:12px;font:400 15px/1.45 var(--sans)}
 .then span{display:block;font-size:13.5px;color:rgba(31,30,28,.62);margin-top:2px}
 .then a{font-weight:500}
+.ways{display:flex;gap:24px;margin-top:28px;border-bottom:1px solid rgba(31,30,28,.15)}
+.ways button{position:relative;display:flex;align-items:baseline;gap:9px;padding:0 0 12px;font:600 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:rgba(31,30,28,.48);transition:color .2s}
+.ways button span{font:400 11px var(--mono);letter-spacing:0;text-transform:none;color:rgba(31,30,28,.42)}
+.ways button:hover{color:var(--ink)}
+.ways button[aria-selected="true"]{color:var(--ink)}
+.ways button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#C8643F}
+.way[hidden]{display:none}
+.way h3{margin-top:22px}
+.steps{list-style:none;counter-reset:st;margin-top:16px;display:grid;gap:18px}
+.steps li{counter-increment:st;position:relative;padding-left:36px;font:400 14.5px/1.5 var(--sans);color:rgba(31,30,28,.74)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--mono);background:var(--ink);color:var(--paper)}
+.steps b{display:block;margin-bottom:3px;font:600 15px/1.4 var(--sans);color:var(--ink)}
+.steps .dl{margin-top:8px}
+.steps .cmd{margin:9px 0 9px}
+.cmd.say code::before{content:"> "}
+@media (max-width:440px){.ways{gap:18px}.ways button span{display:none}}
+@media (max-width:519px){.cmd.say{flex-direction:row}.cmd.say code{font-size:12px;padding:12px 4px 12px 14px}.cmd.say .copy{min-width:72px;min-height:0}}
 
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 </style>
-<noscript><style>#world,.hud .year,.go,.start small{display:none!important}.start{position:static;padding-top:90px}.end{position:static;opacity:1;visibility:visible;background:none}.sheet{transform:none}html,body{overflow:auto;height:auto}#stage{position:static}</style></noscript>
+<noscript><style>#world,.hud .year,.go,.howto{display:none!important}.start{position:static;padding-top:90px}.end{position:static;opacity:1;visibility:visible;background:none}.sheet{transform:none}html,body{overflow:auto;height:auto}#stage{position:static}</style></noscript>
 <script>
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags on onFeatureFlags onSessionId identify setPersonProperties group resetGroups reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 posthog.init('phc_umZB9mrvzN4TiBNwwHPEhNHy9mZRooRbEDbFowx8e3JY', {api_host: 'https://us.i.posthog.com', defaults: '2025-05-24', person_profiles: 'identified_only'});
@@ -163,16 +190,20 @@ posthog.register({site: 'claudewrapped'});
   <header class="hud">
     <div>
       <span class="year" aria-label="Month"><span id="mon">JAN</span><i id="ticks" aria-hidden="true"></i></span>
-      <span class="r"><a href="#install" id="skip">Skip to install</a>
+      <span class="r"><a href="#install" id="skip">Make yours</a>
         <button type="button" id="snd" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></span>
     </div>
   </header>
 
   <section class="start" id="start">
-    <h1><span class="vh">Claude Wrapped: </span>2026 with Claude, in one short <em>walk</em>.</h1>
-    <button class="go" type="button" id="go">Press space / tap to start</button>
-    <small id="howto">Space to jump &middot; hold &rarr; to speed up</small>
+    <h1>Make <em>your own</em> Claude Wrapped.</h1>
+    <p>Your streaks, top projects and Claude personality, from Claude Code or your claude.ai chats.</p>
+    <div class="ctas">
+      <button class="go" type="button" id="mine">Make yours <i aria-hidden="true">&rarr;</i></button>
+      <button class="go alt" type="button" id="go">Walk through 2026 <kbd aria-hidden="true">space</kbd></button>
+    </div>
   </section>
+  <small class="howto" id="howto" aria-hidden="true">Space to jump &middot; hold &rarr; to speed up</small>
 
   <div class="fact" id="fact" aria-live="polite"><b id="factM"></b><span id="factT"></span><em id="factR"></em></div>
   <div class="banner" id="banner" aria-hidden="true">Year <em>wrapped.</em></div>
@@ -183,16 +214,40 @@ posthog.register({site: 'claudewrapped'});
         <span class="k"><svg class="clawd" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg><span id="endK">December 31, 2026</span></span>
         <h2 id="endH">That was everyone's 2026. <em>Now make yours.</em></h2>
         <p class="score" id="endS"></p>
-        <h3 id="install">One line to install:</h3>
-        <div class="cmd">
-          <code>curl -fsSL https://claudewrapped.xyz/install.sh&nbsp;|&nbsp;sh</code>
-          <button class="copy" type="button" data-copy="curl -fsSL https://claudewrapped.xyz/install.sh | sh" aria-label="Copy install command">
+        <div class="ways" id="install" role="tablist" aria-label="Where you use Claude">
+          <button type="button" role="tab" id="t-code" data-way="code" aria-controls="w-code" aria-selected="true">Claude Code</button>
+          <button type="button" role="tab" id="t-web" data-way="claudeai" aria-controls="w-web" aria-selected="false" tabindex="-1">claude.ai <span>web &middot; desktop &middot; mobile</span></button>
+        </div>
+        <div class="way" id="w-code" role="tabpanel" aria-labelledby="t-code">
+          <h3>One line to install:</h3>
+          <div class="cmd">
+            <code>curl -fsSL https://claudewrapped.xyz/install.sh&nbsp;|&nbsp;sh</code>
+            <button class="copy" type="button" data-copy="curl -fsSL https://claudewrapped.xyz/install.sh | sh" data-ev="install_command_copied" aria-label="Copy install command">
             <span class="idle">Copy</span>
             <span class="glyph" aria-hidden="true"><b>&#x273B;</b></span>
             <span class="ok" aria-hidden="true">Copied</span>
           </button>
+          </div>
+          <p class="then">Then type <kbd>/wrapped</kbd> in Claude Code.<span>Runs locally. Nothing leaves your machine. <a href="demo.html" data-demo="claude_code">See the demo story</a></span></p>
         </div>
-        <p class="then">Then type <kbd>/wrapped</kbd> in Claude Code.<span>Runs locally. Nothing leaves your machine. <a href="demo.html">See the demo story</a></span></p>
+        <div class="way" id="w-web" role="tabpanel" aria-labelledby="t-web">
+          <h3>Three steps, once:</h3>
+          <ol class="steps">
+            <li><b>Download the skill.</b><a class="btn pri dl" id="dl" href="claude-wrapped-skill.zip" download>Download the skill (.zip)</a></li>
+            <li><b>Add it in claude.ai.</b>Open Settings &rarr; Capabilities. Turn on code execution and chat search, then upload the zip under Skills. Do this once on web or desktop, and it works in the mobile app too.</li>
+            <li><b>Ask for it in any chat.</b>
+              <div class="cmd say">
+                <code>make my Claude Wrapped</code>
+                <button class="copy" type="button" data-copy="make my Claude Wrapped" data-ev="claudeai_prompt_copied" aria-label="Copy the prompt">
+            <span class="idle">Copy</span>
+            <span class="glyph" aria-hidden="true"><b>&#x273B;</b></span>
+            <span class="ok" aria-hidden="true">Copied</span>
+          </button>
+              </div>
+              Claude reads back through your chats, adds a few lines from its memory of you, and hands back your story as a file to open.</li>
+          </ol>
+          <p class="then"><span>This version counts chats, not hours, and skips tokens, cost, models and tools. <a href="demo-claudeai.html" data-demo="claudeai">See the claude.ai demo</a></span></p>
+        </div>
         <div class="acts" style="margin-top:22px">
           <button class="btn" type="button" id="retry">Walk it again</button>
           <button class="btn" type="button" id="share">Share the site</button>
@@ -443,7 +498,7 @@ function stripClick(e){
 }
 $('#strip').addEventListener('click', stripClick);
 $('#strip').addEventListener('auxclick', function(e){ if (e.button === 1) stripClick(e); });
-document.querySelector('.then a').addEventListener('click', function(){ track('demo_link_clicked', {kind: endKind}); });
+document.querySelectorAll('a[data-demo]').forEach(function(a){ a.addEventListener('click', function(){ track('demo_link_clicked', {kind: endKind, demo: a.dataset.demo}); }); });
 var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /* 2026 with Claude, one beat per month: t is the headline, r a second line.
@@ -522,7 +577,9 @@ function setState(s){
   state = s; stateT = 0;
   stage.classList.toggle('playing', s === 'run');
   startEl.classList.toggle('off', s !== 'start');
+  if (s !== 'run' && howtoEl) howtoEl.classList.remove('on');
 }
+var howtoEl = $('#howto'), howtoT = 0;
 function startRun(){
   if (state === 'run') return;
   var m = parseInt(Q.get('m'), 10);        /* ?m=11 starts in December: a practice shortcut, handy for testing */
@@ -530,6 +587,7 @@ function startRun(){
   closeEnd(); banner.classList.remove('on'); endKind = '';
   setState('run');
   runs++; runStart = Date.now();
+  howtoEl.classList.add('on'); clearTimeout(howtoT); howtoT = setTimeout(function(){ howtoEl.classList.remove('on'); }, 6000);
   track('walk_started', {start_month: MONTHS[isFinite(m) ? clamp(m, 0, 11) : 0], attempt: runs});
 }
 function curSpeed(){ return lerp(400, 500, clamp(dist / TOTAL, 0, 1)) * clamp(W / 1150, .62, 1) * (fast ? 2.4 : 1); }
@@ -595,6 +653,7 @@ window.addEventListener('pointerup', endTouch);
 window.addEventListener('pointercancel', function(){ if (touch) { clearTimeout(touch.t); touch = null; setFast(false); } });
 window.addEventListener('blur', function(){ setFast(false); });
 $('#go').addEventListener('click', function(e){ e.stopPropagation(); startRun(); });
+$('#mine').addEventListener('click', function(e){ e.stopPropagation(); track('make_yours_clicked', {from: 'start_screen'}); finish('skip'); });
 document.addEventListener('visibilitychange', function(){ paused = document.hidden; lastT = 0; });
 
 /* ---------- update (fixed timestep) ---------- */
@@ -648,9 +707,9 @@ function finish(kind){
   if (runStart || state === 'start') track(kind === 'win' ? 'walk_finished' : 'walk_skipped', {month: MONTHS[Math.max(0, month)], month_index: Math.max(0, month), walk_seconds: secs, attempt: runs, fast_used: fastUsed, from_state: state});
   runStart = 0;
   endKind = kind; factTimer = 0; factEl.classList.remove('on');
-  var line = 'Hours together, streaks, top projects and your Claude personality, built from your own Claude Code history.';
+  var line = 'Your streaks, top projects and Claude personality, from Claude Code or from your claude.ai chats. Pick where you use Claude.';
   if (kind === 'win') { endK.textContent = 'December 31, 2026'; endH.innerHTML = 'That was everyone\u2019s 2026. <em>Now make yours.</em>'; endS.textContent = line; retryBtn.textContent = 'Walk it again'; }
-  else { endK.textContent = 'Straight to the good part'; endH.innerHTML = 'Make your own <em>2026 card.</em>'; endS.textContent = (RM ? 'Motion is turned down on this device, so here is the short version. ' : '') + line; retryBtn.textContent = RM ? 'Take the walk anyway' : 'Take the walk'; }
+  else { endK.textContent = 'Straight to the good part'; endH.innerHTML = 'Make your own <em>Claude Wrapped.</em>'; endS.textContent = (RM ? 'Motion is turned down on this device, so here is the short version. ' : '') + line; retryBtn.textContent = RM ? 'Take the walk anyway' : 'Take the walk'; }
   live.textContent = endH.textContent + ' ' + endS.textContent;
   setTimeout(openEnd, kind === 'win' ? 2600 : 0);
 }
@@ -659,7 +718,7 @@ function openEnd(){
   if (RM) endEl.style.transition = 'none';
   endEl.classList.add('on'); endEl.scrollTop = 0; banner.classList.remove('on');
   track('end_card_viewed', {kind: endKind || 'skip'});
-  try { $('.copy').focus({preventScroll: true}); } catch (e) {}
+  try { $('.way:not([hidden]) .copy, .way:not([hidden]) .dl').focus({preventScroll: true}); } catch (e) {}
 }
 function closeEnd(){ endEl.classList.remove('on'); }
 retryBtn.addEventListener('click', function(){ track('retry_clicked', {kind: endKind, label: retryBtn.textContent}); startRun(); });
@@ -669,7 +728,7 @@ $('#skip').addEventListener('click', function(e){
   finish(state === 'start' ? 'skip' : endKind || 'skip');
 });
 $('#share').addEventListener('click', function(){
-  var b = this, text = 'A one-minute walk through 2026 with Claude, then your own year with Claude Code, wrapped.', url = 'https://claudewrapped.xyz';
+  var b = this, text = 'Make your own Claude Wrapped: your year with Claude, from Claude Code or claude.ai.', url = 'https://claudewrapped.xyz';
   function done(msg){ if (b.dataset.busy) return; b.dataset.busy = '1'; var old = b.textContent; b.textContent = msg; setTimeout(function(){ b.textContent = old; delete b.dataset.busy; }, 1800); }
   var native = !!(navigator.share && matchMedia('(pointer:coarse)').matches);
   track('share_clicked', {kind: endKind || 'skip', method: native ? 'native' : 'copy'});
@@ -678,7 +737,6 @@ $('#share').addEventListener('click', function(){
 });
 
 /* copy, with the spinner morph */
-var btn = $('.copy'), gb = $('.glyph b', btn), t1 = 0, t2 = 0, t3 = 0;
 function copyText(t){
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
   return legacyCopy(t);
@@ -690,22 +748,46 @@ function legacyCopy(t){
     try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); } finally { ta.remove(); }
   });
 }
-btn.addEventListener('click', function(){
-  track('install_command_copied', {kind: endKind || 'none'});
-  copyText(btn.dataset.copy).then(function(){
-    clearTimeout(t1); clearTimeout(t2); clearInterval(t3);
-    btn.classList.remove('done'); btn.classList.add('busy');
-    var GL = ['·', '✢', '✳', '✶', '✻', '✽'], k = 0;
-    gb.textContent = GL[0];
-    if (!RM) t3 = setInterval(function(){ k = (k + 1) % GL.length; gb.textContent = GL[k]; }, 90);
-    t1 = setTimeout(function(){ clearInterval(t3); btn.classList.remove('busy'); btn.classList.add('done'); live.textContent = 'Install command copied'; }, RM ? 0 : 620);
-    t2 = setTimeout(function(){ btn.classList.remove('done'); }, 2600);
-  }).catch(function(){
-    var r = document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code'));
-    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    live.textContent = 'Command selected. Copy it with your keyboard.';
+document.querySelectorAll('.copy').forEach(function(btn){
+  var gb = $('.glyph b', btn), t1 = 0, t2 = 0, t3 = 0, isCmd = btn.dataset.ev === 'install_command_copied';
+  btn.addEventListener('click', function(){
+    track(btn.dataset.ev || 'install_command_copied', {kind: endKind || 'none'});
+    copyText(btn.dataset.copy).then(function(){
+      clearTimeout(t1); clearTimeout(t2); clearInterval(t3);
+      btn.classList.remove('done'); btn.classList.add('busy');
+      var GL = ['·', '✢', '✳', '✶', '✻', '✽'], k = 0;
+      gb.textContent = GL[0];
+      if (!RM) t3 = setInterval(function(){ k = (k + 1) % GL.length; gb.textContent = GL[k]; }, 90);
+      t1 = setTimeout(function(){ clearInterval(t3); btn.classList.remove('busy'); btn.classList.add('done'); live.textContent = isCmd ? 'Install command copied' : 'Prompt copied'; }, RM ? 0 : 620);
+      t2 = setTimeout(function(){ btn.classList.remove('done'); }, 2600);
+    }).catch(function(){
+      var r = document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      live.textContent = 'Text selected. Copy it with your keyboard.';
+    });
   });
 });
+
+/* two ways to make one: Claude Code or claude.ai. Phones start on claude.ai, since the terminal install needs a computer. */
+var wayTabs = [].slice.call(document.querySelectorAll('.ways [role=tab]'));
+function setWay(tab, how){
+  wayTabs.forEach(function(t){
+    var on = t === tab;
+    t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (how) track('install_method_selected', {method: tab.dataset.way, how: how, kind: endKind || 'none'});
+}
+wayTabs.forEach(function(t, i){
+  t.addEventListener('click', function(){ if (t.getAttribute('aria-selected') !== 'true') setWay(t, 'click'); });
+  t.addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); var n = wayTabs[(i + (e.key === 'ArrowRight' ? 1 : wayTabs.length - 1)) % wayTabs.length];
+    setWay(n, 'keys'); n.focus();
+  });
+});
+setWay(wayTabs[matchMedia('(pointer:coarse)').matches ? 1 : 0]);
+$('#dl').addEventListener('click', function(){ track('skill_zip_downloaded', {kind: endKind || 'none'}); });
 
 /* ---------- sky life: everything here is small, slow and made of dots ---------- */
 var hash = DotWorld.hash, TAU = Math.PI * 2;
