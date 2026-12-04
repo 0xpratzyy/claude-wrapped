@@ -184,7 +184,7 @@ posthog.register({site: 'claudewrapped'});
 <main id="stage">
   <canvas id="world" aria-label="A short walk through 2026 with Clawd. Press space or tap to jump." role="img"></canvas>
 
-  <a class="strip" id="strip" href="https://refs.video/?utm_source=claudewrapped&amp;utm_medium=strip&amp;utm_campaign=pro50" target="_blank" rel="noopener"><span class="l">Make a banger launch video with real references</span><span class="s">Banger launch videos from real refs</span><b>refs.video Pro · 50% off</b><i aria-hidden="true">&rarr;</i></a>
+  <a class="strip" id="strip" href="https://refs.video/?utm_source=claudewrapped&amp;utm_medium=strip&amp;utm_campaign=pro50" target="_blank" rel="noopener"><span class="l">Liked our launch video? Make yours with refs</span><span class="s">Liked our launch video?</span><b>refs.video · 50% off</b><i aria-hidden="true">&rarr;</i></a>
   <header class="hud">
     <div>
       <span class="year" aria-label="Month"><span id="mon">JAN</span><i id="ticks" aria-hidden="true"></i></span>
@@ -490,7 +490,7 @@ $('#gh').addEventListener('click', function(){ track('github_clicked', {kind: en
 function stripClick(e){
   var el = $('#strip'), where = endEl.classList.contains('on') ? 'end_card' : state === 'run' ? 'walking' : state === 'start' ? 'start_screen' : 'finished';
   var u = new URL(el.href); u.searchParams.set('utm_content', where); el.href = u.toString();
-  track('promo_strip_clicked', {destination: 'refs.video', placement: 'top_strip', where: where, month: MONTHS[Math.max(0, month)], walk_progress: Math.round(clamp(dist / TOTAL, 0, 1) * 100), copy: getComputedStyle($('.l', el)).display !== 'none' ? 'long' : 'short', new_tab_click: e.type === 'auxclick' || e.metaKey || e.ctrlKey}, {send_instantly: true, transport: 'sendBeacon'});
+  track('promo_strip_clicked', {destination: 'refs.video', placement: 'top_strip', where: where, month: MONTHS[Math.max(0, month)], walk_progress: Math.round(clamp(dist / TOTAL, 0, 1) * 100), copy: getComputedStyle($('.l', el)).display !== 'none' ? 'long' : 'short', copy_version: 'launch_video', new_tab_click: e.type === 'auxclick' || e.metaKey || e.ctrlKey}, {send_instantly: true, transport: 'sendBeacon'});
 }
 $('#strip').addEventListener('click', stripClick);
 $('#strip').addEventListener('auxclick', function(e){ if (e.button === 1) stripClick(e); });
