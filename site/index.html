@@ -165,6 +165,7 @@ kbd{font:500 .88em var(--mono);letter-spacing:-.02em;padding:.14em .45em;border-
 .note{margin-top:12px;padding-top:12px;border-top:1px solid rgba(31,30,28,.12);font:400 13.5px/1.5 var(--sans);color:rgba(31,30,28,.62)}
 .note + .note{margin-top:0;border-top:0;padding-top:8px}
 .note a{font-weight:500;color:var(--ink)}
+.note b{font-weight:600;color:var(--ink)}
 .cmd.say code::before{content:"> "}
 @media (max-width:440px){.ways{gap:18px}.ways button span{display:none}}
 @media (max-width:519px){.cmd.say code{font-size:12px;padding:13px 14px 6px}}
@@ -237,7 +238,9 @@ posthog.register({site: 'claudewrapped'});
               <span class="ok" aria-hidden="true">Copied</span>
             </button>
           </div>
-          <p class="then">First turn on code execution and chat search in Settings &rarr; Capabilities.<span>Claude reads back through your chats and plays your story right in the chat, with a link to open it full screen. It counts chats, not hours. <a href="demo-claudeai.html" data-demo="claudeai">See the claude.ai demo</a></span></p>
+          <p class="then">First turn on code execution and, on paid plans, chat search in Settings &rarr; Capabilities.<span>Claude reads back through your chats and plays your story right in the chat, with a link to open it full screen. It counts chats, not hours. <a href="demo-claudeai.html" data-demo="claudeai">See the claude.ai demo</a></span></p>
+          <p class="note"><b>On the free plan?</b> Claude will ask for your data export: Settings &rarr; Privacy &rarr; Export data (in a browser or the desktop app), then upload conversations.json to the chat.</p>
+          <p class="note"><b>Memory off?</b> That's fine. The story just skips the &ldquo;What Claude remembers&rdquo; card.</p>
           <p class="note">Your numbers ride after the # in that link, which never reaches a server. Share the posters, not the link.</p>
           <p class="note">Rather install it? <a id="dl" href="claude-wrapped-skill.zip" download>Download the skill (.zip)</a> and upload it under Skills on the same settings page.</p>
         </div>
