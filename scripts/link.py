@@ -2,7 +2,8 @@
 """Make a claudewrapped.xyz/play link from a list of claude.ai chats.
 
 The stats go after the # of the link, which browsers never send to a server, so the site
-never sees them. Input is the same chats.json that chats.py reads. Usage:
+never sees them. Input is the same chats.json that chats.py reads, or a claude.ai data export's
+conversations.json as it is. Usage:
   link.py chats.json --year 2026 --tz Asia/Kolkata
 """
 import argparse, base64, datetime as dt, json, zlib
@@ -63,7 +64,7 @@ def main():
         t = when(c, tz)
         if not t or t.year != a.year:
             continue
-        key = c.get("uuid") or c.get("url") or (c.get("title"), t.isoformat())
+        key = c.get("uuid") or c.get("url") or (c.get("title") or c.get("name"), t.isoformat())
         if key in seen:
             continue
         seen.add(key)

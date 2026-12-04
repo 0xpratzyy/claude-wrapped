@@ -84,7 +84,7 @@ def main():
         if key in seen:
             continue
         seen.add(key)
-        chats.append((t, str(c.get("title") or "").strip()))
+        chats.append((t, str(c.get("title") or c.get("name") or "").strip()))
     if not chats:
         sys.exit(f"No chats from {a.year} in {a.src}")
     chats.sort()

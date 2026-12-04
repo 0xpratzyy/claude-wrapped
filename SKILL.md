@@ -41,7 +41,7 @@ Notes:
 
 claude.ai keeps no logs you can read as files, so you gather the year from the user's past chats with your chat-history tools (in claude.ai these are `recent_chats` and `conversation_search`), add what you remember about them, and then run the scripts in your code sandbox. Everything stays inside the user's own account.
 
-If you have no chat-history tools, tell the user to turn on chat search (Settings → Capabilities → search and reference past chats) and code execution, then ask again. Don't make numbers up.
+If you have no chat-history tools (the free plan, or chat search off), ask for their data export instead, as https://claudewrapped.xyz/claude.md explains under "If you can't search past chats": Settings → Privacy → Export data, then upload `conversations.json`. `chats.py` reads that file as it is. Don't make numbers up. If memory is off, skip step 4.
 
 1. **Year:** the current year by default, or the one the user names. Tell the user it takes a minute while you read back through their chats.
 2. **Collect the chats.** Call `recent_chats` with the largest page size it allows, newest first, then page back with its `before` parameter set to the oldest time you have seen, until you reach January 1 of the year or run out of chats. Stop after about 60 pages if it is still going, and say the story covers the most recent part of the year. For each chat keep only:

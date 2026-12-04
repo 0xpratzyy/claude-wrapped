@@ -12,8 +12,11 @@ Privacy, so you can tell the user plainly:
 
 ## What you need
 
-- **Chat history tools** (in claude.ai: `recent_chats` and `conversation_search`). If you don't have them, tell the user to turn on chat search in Settings → Capabilities, then ask again.
+- **The user's chat list**, from one of two places:
+  - **Chat history tools** (in claude.ai: `recent_chats` and `conversation_search`). They're on paid plans (Pro, Max, Team, Enterprise) when "Search and reference chats" is on in Settings → Capabilities.
+  - **Or their data export**, if you don't have those tools (the free plan, or chat search turned off). See "If you can't search past chats" below. Don't guess numbers instead.
 - **Code execution**, to run the script below. If you don't have it, see "Without code execution" at the end.
+- **Memory is optional.** If memory is off or you have no memory of the user (memory is also a paid-plan feature), skip step 4 without asking. The story leaves that card out by itself.
 
 Never make numbers up. If you could only read part of the year, say so.
 
@@ -28,7 +31,7 @@ Never make numbers up. If you could only read part of the year, say so.
 
 3. **Topics.** Group the chats into 5 to 7 topics from their titles and what you know of them. Give each a short plain name (at most 22 characters, like "Learning Japanese" or "Job hunting") and a count of chats. Biggest first.
 
-4. **What Claude remembers.** From your memory of the user, write 3 or 4 short, warm lines in the second person, each under 60 characters, like "You're training for your first half marathon". Stick to things they'd happily share on a poster: hobbies, goals, projects, tastes. Never include health, money, relationships, other people's names, work secrets, or a place more exact than a city. If you have no memory of them, leave this out.
+4. **What Claude remembers.** From your memory of the user, write 3 or 4 short, warm lines in the second person, each under 60 characters, like "You're training for your first half marathon". Stick to things they'd happily share on a poster: hobbies, goals, projects, tastes. Never include health, money, relationships, other people's names, work secrets, or a place more exact than a city. If memory is off or you remember nothing about them, leave `memory` out of the file and carry on; don't invent lines from their chat titles. In your reply, add one line saying that with memory on (Settings → Capabilities, on paid plans) the story gets a "What Claude remembers" card.
 
 5. **Personality.** Two or three words starting with "The" (like "The Curious One"), plus one playful line under 120 characters drawn from their topics and habits.
 
@@ -61,6 +64,30 @@ Never make numbers up. If you could only read part of the year, say so.
    - Point them to the artifact above: tap through the cards; the last card makes posters to save and share.
    - One small line with the link as a markdown link, like `[Open full screen](<the link>)`, for music and a bigger view. Copy the link exactly and in full inside the markdown, but don't paste the raw link anywhere else: no code block, no bare URL.
    - One line: share the posters, not the link.
+
+## If you can't search past chats
+
+On the free plan (or with chat search off) you can't read the chat list yourself, but the user can hand it to you. Tell them, in short plain steps:
+
+1. On claude.ai in a browser or the desktop app (export doesn't work in the phone apps), open **Settings → Privacy → Export data**.
+2. An email arrives with a download link, usually within minutes. It expires after 24 hours, so open it soon.
+3. Unzip the download and upload **only `conversations.json`** to this chat. If it's too big to upload, upload the whole zip instead.
+4. Say "make my Claude Wrapped" again, if needed.
+
+Tell them plainly: the file holds their full chats, but it only goes to you, in their own account. You'll keep just each chat's name and dates, and none of their chat text goes into the story or the link.
+
+When the file arrives, work on it in your sandbox with code. Don't read the whole file into the conversation. Uploads usually land in `/mnt/user-data/uploads/`; if it's a zip, unzip it first. Then turn it into the `chats` list for step 7:
+
+```python
+import json, glob
+src = (glob.glob("/mnt/user-data/uploads/**/conversations.json", recursive=True) or ["conversations.json"])[0]
+convs = json.load(open(src, encoding="utf-8"))
+chats = [{"title": c.get("name") or "", "created_at": c.get("created_at"), "updated_at": c.get("updated_at"), "uuid": c.get("uuid")} for c in convs]
+print(len(chats), "chats")
+print("\n".join(c["title"] for c in chats if str(c["created_at"]).startswith("<YEAR>")))
+```
+
+Use the printed titles for topics (step 3) and the personality (step 5), skip step 4 if you have no memory of them, and carry on from step 7 as usual. The export covers their whole history, so it's the full year.
 
 ## link.py
 

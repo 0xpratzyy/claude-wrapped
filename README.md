@@ -37,7 +37,7 @@ cp -R claude-wrapped/SKILL.md claude-wrapped/scripts claude-wrapped/template ~/.
 
 ## Use it in claude.ai (web, desktop, mobile)
 
-Nothing to install. In Settings → Capabilities, make sure **code execution** and **search and reference past chats** are on. Then paste this into any chat:
+Nothing to install. In Settings → Capabilities, make sure **code execution** and **search and reference past chats** are on (chat search and memory are on paid plans). Then paste this into any chat:
 
 ```
 Make my Claude Wrapped for 2026. Follow the instructions at https://claudewrapped.xyz/claude.md, using my past chats and what you remember about me.
@@ -50,6 +50,10 @@ The artifact loads the story player from the [`clawd-wrapped`](https://www.npmjs
 Your numbers travel after the `#` in that link, and browsers never send that part to a server, so the site never sees them. The link carries counts per day and hour, topic names, a few memory lines and your personality: no chat text and no titles. Anyone with the link can open your story, so share the posters, not the link.
 
 claude.ai doesn't keep per-message times, so this version counts chats instead of hours, and skips tokens, cost, models and tools.
+
+**On the free plan?** Claude can't search past chats there, so it asks for your data export instead: on claude.ai in a browser or the desktop app, open Settings → Privacy → Export data, open the emailed link, unzip it, and upload only `conversations.json` to the chat. Claude reads it in its sandbox and keeps just each chat's name and dates. Your chat text goes into neither the story nor the link.
+
+**Memory off?** No problem: the story skips the "What Claude remembers" card. Turn memory on (paid plans) and the card appears next time.
 
 ### Or install it as a skill
 
