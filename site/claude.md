@@ -2,11 +2,12 @@
 
 You're reading this because the user asked you to make their Claude Wrapped and pointed you here. Claude Wrapped is a Spotify-Wrapped-style story of their year with Claude: tap-through cards and share posters. It's an open-source fan project (github.com/0xpratzyy/claude-wrapped), not made by Anthropic.
 
-What you'll do: look back through the user's past chats with your chat-history tools, add a few lines from your memory of them, pack the numbers into a link with a short script in your code sandbox, and reply with that link. Opening it plays their story at claudewrapped.xyz/play.
+What you'll do: look back through the user's past chats with your chat-history tools, add a few lines from your memory of them, pack the numbers into a link with a short script in your code sandbox, then show their story right here as an artifact and give them the link too. The link opens the same story at claudewrapped.xyz/play.
 
 Privacy, so you can tell the user plainly:
 - Nothing is uploaded anywhere. The numbers go after the `#` in the link, and browsers never send that part to a server, so claudewrapped.xyz never sees them.
 - The link carries counts per day and per hour, topic names, a few memory lines and a personality. It carries no chat text and no titles.
+- The artifact loads the story player (the same open-source page as claudewrapped.xyz/play) from jsDelivr, a public CDN, because artifacts can't load claudewrapped.xyz. jsDelivr only sees a request for the player file; the numbers stay inside the artifact.
 - Anyone who opens the link sees the story, so they should share the posters, not the link.
 
 ## What you need
@@ -50,11 +51,22 @@ Never make numbers up. If you could only read part of the year, say so.
    ```
    It prints one line: the link.
 
-9. **Reply.** Keep it short:
+9. **Show the story as an artifact.** Create an HTML artifact titled "Claude Wrapped <YEAR>" with exactly the code below. Change only `PASTE_THE_LINK_HERE`: replace it with the link from step 8, copied exactly and in full. Don't add, restyle or "improve" anything; the player draws the whole story itself.
+   ```html
+   <!DOCTYPE html>
+   <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claude Wrapped</title></head>
+   <body style="margin:0;background:#262624;color:#F5F1EA;font:15px -apple-system,system-ui,sans-serif">
+   <p id="wait" style="padding:24px">Opening your Claude Wrapped...</p>
+   <script>window.WRAPPED_LINK = "PASTE_THE_LINK_HERE";</script>
+   <script src="https://cdn.jsdelivr.net/gh/0xpratzyy/claude-wrapped@main/dist/player.js" onerror="document.getElementById('wait').innerHTML='Couldn&rsquo;t load the player. <a style=&quot;color:#E08A6B&quot; target=&quot;_blank&quot; href=&quot;'+window.WRAPPED_LINK+'&quot;>Open your Wrapped</a> instead.'"></script>
+   </body></html>
+   ```
+
+10. **Reply.** Keep it short:
    - A teaser: number of chats, longest streak, peak hour, and their personality.
-   - The link as a clickable markdown link, like `[Open my Claude Wrapped](<the link>)`. Copy it exactly and in full: a single wrong or missing character breaks it.
-   - The same link again in a code block, so it's easy to copy.
-   - One line: tap through the cards, and the last card makes posters to share. Share the posters, not the link.
+   - Point them to the artifact: tap through the cards; the last card makes posters to save and share.
+   - The link as a clickable markdown link, like `[Open my Claude Wrapped](<the link>)`, for the full-screen version with music, or if the artifact doesn't load. Copy it exactly and in full: a single wrong or missing character breaks it.
+   - One line: share the posters, not the link.
 
 ## link.py
 
@@ -169,4 +181,4 @@ If you can't run code, you can write a plain link instead. Make this JSON by han
 {"v":1,"y":2026,"d":"<one character per day from Jan 1: 0-9 then a-z for counts 0-35>","h":[<24 chat counts by hour of day>],"t":[["Topic",23]],"m":["memory line"],"a":["The Curious One","one line"]}
 ```
 
-It's long and easy to get wrong, so prefer asking the user to turn on code execution in Settings → Capabilities.
+You can still make the artifact from step 9 with this link. It's long and easy to get wrong, so prefer asking the user to turn on code execution in Settings → Capabilities.

@@ -24,9 +24,29 @@ play = tpl.replace("/*__MUSIC__*/null", '"data:audio/mpeg;base64,' + music + '"'
 assert play.count("</head>") == 1
 open(os.path.join(site, "play.html"), "w", encoding="utf-8").write(play.replace("</head>", icons + "</head>", 1))
 
+# dist/player.js: the same player for claude.ai artifacts, served from this repo by jsDelivr
+# (cdn.jsdelivr.net/gh/0xpratzyy/claude-wrapped@main/dist/player.js). A claude.ai artifact can't load
+# claudewrapped.xyz, but it can load jsDelivr. The artifact sets window.WRAPPED_LINK and this script
+# writes the story page into the artifact. Nothing is sent anywhere: the link stays in the artifact.
+import json
+player_html = tpl.replace("/*__MUSIC__*/null", '"data:audio/mpeg;base64,' + music + '"', 1)
+js = ("/* Claude Wrapped player for claude.ai artifacts. github.com/0xpratzyy/claude-wrapped (MIT).\n"
+      "   Built by tools/build_demo.py from template/index.html: don't edit by hand. */\n"
+      "(function(){\n"
+      "var H = " + json.dumps(player_html) + ";\n"
+      "var L = JSON.stringify(String(window.WRAPPED_LINK || '')).replace(/</g, '\\\\u003c');\n"
+      "function go(){ document.open(); document.write(H.replace('<head>', '<head><script>window.WRAPPED_LINK=' + L + ';<\\/script>')); document.close(); }\n"
+      "if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go, 0); }); else setTimeout(go, 0);\n"
+      "})();\n")
+assert player_html.count("<head>") == 1
+open(os.path.join(root, "dist", "player.js"), "w", encoding="utf-8").write(js)
+print(os.path.join(root, "dist", "player.js"))
+
 # site/claude.md: what Claude in claude.ai reads when a user pastes the link to it.
 md = open(os.path.join(root, "tools", "claude.md.in"), encoding="utf-8").read()
 link_py = open(os.path.join(scripts, "link.py"), encoding="utf-8").read().rstrip()
-open(os.path.join(site, "claude.md"), "w", encoding="utf-8").write(md.replace("{{LINK_PY}}", link_py))
+artifact = open(os.path.join(root, "tools", "artifact.html"), encoding="utf-8").read().rstrip()
+artifact = "\n".join("   " + l for l in artifact.splitlines())
+open(os.path.join(site, "claude.md"), "w", encoding="utf-8").write(md.replace("{{LINK_PY}}", link_py).replace("{{ARTIFACT}}", artifact))
 print(os.path.join(site, "play.html"))
 print(os.path.join(site, "claude.md"))

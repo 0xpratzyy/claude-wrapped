@@ -2736,7 +2736,7 @@ function skeleton(){
 }
 sizeFx(); sizeWorld();
 requestAnimationFrame(frame);
-var LINK = /^#([wj])=(.+)$/.exec(location.hash);
+var LINK = /^#([wj])=(.+)$/.exec(location.hash) || /#([wj])=(\S+)\s*$/.exec(String(window.WRAPPED_LINK || ''));
 if (usable(window.WRAPPED)) mount(window.WRAPPED);
 else if (LINK) {
   skeleton();
