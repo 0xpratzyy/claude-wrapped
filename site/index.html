@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1EA">
+<title>Claude Wrapped: your year with Claude Code, wrapped</title>
+<meta name="description" content="Type /wrapped in Claude Code and get a tap-through story of your year: hours together, your API-value multiplier, streaks, top projects and your Claude personality. Free, open, and built entirely on your machine.">
+<link rel="canonical" href="https://claudewrapped.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claude Wrapped">
+<meta property="og:url" content="https://claudewrapped.xyz/">
+<meta property="og:title" content="Claude Wrapped: your year with Claude Code, wrapped">
+<meta property="og:description" content="Type /wrapped in Claude Code and get a tap-through story of your year. Free, open, and built entirely on your machine.">
+<meta property="og:image" content="https://claudewrapped.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Wrapped: your year with Claude Code, wrapped">
+<meta name="twitter:description" content="Type /wrapped in Claude Code and get a tap-through story of your year. Free, open, and built entirely on your machine.">
+<meta name="twitter:image" content="https://claudewrapped.xyz/og.png">
+<meta name="twitter:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1EA; --paper-2:#EDE8DF; --ink:#1F1E1C; --char:#262624; --night:#191817; --clay:#D97757; --clay-deep:#BF5F3F;
+  --serif:"Newsreader","Tiempos Headline","Iowan Old Style","Charter",Georgia,serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sym:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif;
+  --out:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --pad:clamp(14px,3.4vw,44px); --hud:rgba(245,241,234,.74); --strip:32px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night);overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:6px}
+::selection{background:var(--clay);color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+kbd{font:500 .88em var(--mono);letter-spacing:-.02em;padding:.14em .45em;border-radius:6px;background:rgba(31,30,28,.07);white-space:nowrap}
+
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.grain{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.04;background-size:180px 180px}
+
+/* HUD */
+.strip{position:absolute;left:0;right:0;top:0;z-index:8;height:var(--strip);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 var(--pad);background:var(--clay);color:var(--ink);font:500 12.5px/1 var(--sans);letter-spacing:.005em;text-decoration:none;white-space:nowrap;overflow:hidden;transition:background .2s}
+.strip:hover{background:#E08A6B}
+.strip b{font:600 11.5px/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;padding:4px 7px;border-radius:3px;background:var(--ink);color:var(--paper)}
+.strip i{font-style:normal;transition:transform .25s var(--out)}
+.strip:hover i{transform:translateX(3px)}
+.strip .s{display:none}
+@media (max-width:640px){:root{--strip:30px}.strip{font-size:12px;gap:8px}.strip .l{display:none}.strip .s{display:inline}.strip b{font-size:10.5px;padding:3px 6px}}
+.hud{position:absolute;left:0;right:0;top:var(--strip);z-index:5;padding:12px var(--pad) 0;color:var(--hud);transition:color .6s;font:500 11px var(--mono);letter-spacing:.04em;pointer-events:none}
+.hud > div{display:flex;align-items:center;gap:14px;min-height:30px}
+.hud span,.hud a,.hud button{white-space:nowrap}
+.hud .year{margin-left:auto;display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.14em}
+.hud .year i{display:flex;gap:3px}
+.hud .year i b{width:9px;height:3px;border-radius:2px;background:currentColor;opacity:.25}
+.hud .year i b.on{opacity:1;background:var(--clay)}
+.hud .r{margin-left:auto;display:flex;align-items:center;gap:12px}
+.hud a,.hud button{pointer-events:auto}
+.hud a{font:600 11px var(--sans);letter-spacing:.06em;text-decoration:none;padding:6px 0;box-shadow:inset 0 -1px 0 currentColor}
+.hud a:hover{color:var(--clay)}
+.hud #snd{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;margin-right:-6px}
+.hud #snd svg{width:16px;height:16px}
+.hud #snd .wave{opacity:0}.hud #snd.on .wave{opacity:1}.hud #snd.on .mute{opacity:0}
+.day{--hud:rgba(31,30,28,.72)}
+@media (max-width:519px){.acts .btn{padding:11px 13px;letter-spacing:.02em}.cmd{flex-direction:column}.cmd code{font-size:10.5px;padding:13px 12px 6px 14px}.copy{min-height:40px}}
+@media (max-width:759px){.hud .year i b{width:6px}.hud > div{gap:10px}}
+
+/* start screen */
+.start{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 var(--pad);transition:opacity .35s ease,transform .5s var(--out)}
+.start.off{opacity:0;transform:translateY(-14px);pointer-events:none}
+.start h1{font:400 clamp(1.7rem,4.6vmin,2.9rem)/1.1 var(--serif);letter-spacing:-.02em;color:var(--paper);text-wrap:balance}
+.start h1 em{font-style:italic;color:var(--clay)}
+.start p{margin-top:10px;font:400 clamp(.95rem,2.2vmin,1.1rem)/1.45 var(--sans);color:rgba(245,241,234,.7);max-width:34em;text-wrap:balance}
+.go{pointer-events:auto;margin-top:22px;padding:14px 24px;border-radius:4px;background:var(--paper);color:var(--ink);font:600 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  box-shadow:4px 4px 0 rgba(245,241,234,.24);transition:transform .2s var(--out),box-shadow .2s var(--out)}
+.go:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(245,241,234,.24)}
+.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(245,241,234,.24)}
+.start small{margin-top:16px;font:500 11px/1.6 var(--mono);letter-spacing:.01em;color:rgba(245,241,234,.55);max-width:44em}
+
+@media (max-height:480px){.start p{display:none}.start h1{font-size:clamp(1.15rem,5.6vh,1.6rem)}.go{margin-top:12px;padding:10px 18px;font-size:12px}.start small{margin-top:10px;font-size:10px}.fact{top:calc(50px + var(--strip))}}
+
+/* month cards */
+.fact{position:absolute;left:50%;top:calc(58px + var(--strip));z-index:4;width:min(88vw,520px);margin-left:calc(min(88vw,520px) / -2);background:var(--paper);color:var(--ink);border:1px solid rgba(31,30,28,.22);border-radius:3px;padding:16px 20px 17px;
+  box-shadow:0 18px 28px -18px rgba(0,0,0,.55);opacity:0;transform:translateY(8px) rotate(-1.2deg);transition:opacity .3s ease,transform .5s var(--out);pointer-events:none}
+.fact.on{opacity:1;transform:rotate(-1.2deg)}
+.fact b{display:block;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#C8643F}
+.fact em{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(31,30,28,.14);font:500 12px/1.4 var(--mono);font-style:normal;letter-spacing:.01em;color:rgba(31,30,28,.72)}
+.fact em:empty{display:none}
+.fact em::before{content:"\273B";font:400 13px/1 var(--sym);color:#C8643F}
+.fact span{display:block;margin-top:5px;font:400 clamp(1.3rem,3.4vmin,1.75rem)/1.18 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+
+.banner{position:absolute;left:0;right:0;top:11%;z-index:4;text-align:center;font:400 clamp(2.6rem,9vmin,6rem)/1 var(--serif);letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .8s var(--out);pointer-events:none}
+.banner em{font-style:italic}
+.banner.on{opacity:1;transform:none}
+
+/* end card */
+.end{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-start;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(max(48px,7svh) + var(--strip)) var(--pad) 28px;background:rgba(25,24,23,.5);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.end.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.day .end{background:rgba(31,30,28,.26)}
+.sheet{width:min(100%,640px);background:var(--paper);color:var(--ink);border:1px solid rgba(31,30,28,.22);border-radius:4px;padding:clamp(20px,3.4vw,40px);box-shadow:0 30px 50px -30px rgba(0,0,0,.6);transform:translateY(14px) rotate(-.4deg);transition:transform .6s var(--out);display:grid;gap:clamp(20px,3vw,40px)}
+.end.on .sheet{transform:rotate(-.4deg)}
+.sheet .k{font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#C8643F;display:inline-flex;align-items:center;gap:8px}
+.clawd{width:24px;height:24px;color:var(--clay);flex:none}
+.sheet h2{font:400 clamp(2.2rem,7vmin,4rem)/1 var(--serif);letter-spacing:-.03em;margin-top:8px;text-wrap:balance}
+.sheet h2 em{font-style:italic;color:#C8643F}
+.score{margin-top:12px;font:400 clamp(1rem,2.4vmin,1.15rem)/1.45 var(--sans);color:rgba(31,30,28,.74)}
+.score b{font:500 1em var(--mono);letter-spacing:-.03em;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:4px;font:600 12.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(31,30,28,.3);transition:transform .2s var(--out),box-shadow .2s var(--out),background .2s}
+.btn:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.pri{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 rgba(31,30,28,.2)}
+.btn.pri:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(31,30,28,.2)}
+.btn.pri:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(31,30,28,.2)}
+.btn.star{background:var(--clay);color:var(--ink);box-shadow:none;font-size:14px;padding:14px 22px}
+.btn.star:hover{background:#E08A6B;box-shadow:none}
+.sheet hr{border:0;border-top:1px solid rgba(31,30,28,.15);margin:22px 0 18px}
+.sheet h3{font:400 clamp(1.3rem,3.2vmin,1.7rem)/1.15 var(--serif);letter-spacing:-.015em;margin-top:28px}
+.cmd{display:flex;align-items:stretch;background:var(--char);color:var(--paper);border-radius:12px;margin-top:14px}
+.cmd code{flex:1;min-width:0;align-self:center;font:400 clamp(12px,3.2vw,13.5px)/1.5 var(--mono);letter-spacing:-.02em;padding:13px 4px 13px 15px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.cmd code::before{content:"$ ";color:var(--clay);user-select:none;-webkit-user-select:none}
+.copy{flex:none;position:relative;margin:6px;min-width:84px;border-radius:8px;background:rgba(245,241,234,.1);color:var(--paper);font:600 13px var(--sans);letter-spacing:.02em;transition:transform .25s var(--spring),background .25s,color .25s}
+.copy:hover{background:rgba(245,241,234,.17)}
+.copy:active{transform:scale(.96) translateY(1px)}
+.copy span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .35s var(--out)}
+.copy .glyph,.copy .ok{opacity:0;transform:translateY(6px)}
+.copy .glyph b{display:block;font:400 18px/1 var(--sym);color:var(--clay)}
+.copy.busy .idle,.copy.done .idle{opacity:0;transform:translateY(-6px)}
+.copy.busy .glyph{opacity:1;transform:none}
+.copy.done{background:var(--clay);color:var(--ink)}
+.copy.done .ok{opacity:1;transform:none}
+.then{margin-top:12px;font:400 15px/1.45 var(--sans)}
+.then span{display:block;font-size:13.5px;color:rgba(31,30,28,.62);margin-top:2px}
+.then a{font-weight:500}
+
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+<noscript><style>#world,.hud .year,.go,.start small{display:none!important}.start{position:static;padding-top:90px}.end{position:static;opacity:1;visibility:visible;background:none}.sheet{transform:none}html,body{overflow:auto;height:auto}#stage{position:static}</style></noscript>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags on onFeatureFlags onSessionId identify setPersonProperties group resetGroups reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_umZB9mrvzN4TiBNwwHPEhNHy9mZRooRbEDbFowx8e3JY', {api_host: 'https://us.i.posthog.com', defaults: '2025-05-24', person_profiles: 'identified_only'});
+posthog.register({site: 'claudewrapped'});
+</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="world" aria-label="A short walk through 2026 with Clawd. Press space or tap to jump." role="img"></canvas>
+
+  <a class="strip" id="strip" href="https://refs.video/?utm_source=claudewrapped&amp;utm_medium=strip&amp;utm_campaign=pro50" target="_blank" rel="noopener"><span class="l">Make a banger launch video with real references</span><span class="s">Banger launch videos from real refs</span><b>refs.video Pro · 50% off</b><i aria-hidden="true">&rarr;</i></a>
+  <header class="hud">
+    <div>
+      <span class="year" aria-label="Month"><span id="mon">JAN</span><i id="ticks" aria-hidden="true"></i></span>
+      <span class="r"><a href="#install" id="skip">Skip to install</a>
+        <button type="button" id="snd" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></span>
+    </div>
+  </header>
+
+  <section class="start" id="start">
+    <h1><span class="vh">Claude Wrapped: </span>2026 with Claude, in one short <em>walk</em>.</h1>
+    <button class="go" type="button" id="go">Press space / tap to start</button>
+    <small id="howto">Space to jump &middot; hold &rarr; to speed up</small>
+  </section>
+
+  <div class="fact" id="fact" aria-live="polite"><b id="factM"></b><span id="factT"></span><em id="factR"></em></div>
+  <div class="banner" id="banner" aria-hidden="true">Year <em>wrapped.</em></div>
+
+  <section class="end" id="end" aria-label="How to get your own Claude Wrapped">
+    <div class="sheet">
+      <div>
+        <span class="k"><svg class="clawd" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg><span id="endK">December 31, 2026</span></span>
+        <h2 id="endH">That was everyone's 2026. <em>Now make yours.</em></h2>
+        <p class="score" id="endS"></p>
+        <h3 id="install">One line to install:</h3>
+        <div class="cmd">
+          <code>curl -fsSL https://claudewrapped.xyz/install.sh&nbsp;|&nbsp;sh</code>
+          <button class="copy" type="button" data-copy="curl -fsSL https://claudewrapped.xyz/install.sh | sh" aria-label="Copy install command">
+            <span class="idle">Copy</span>
+            <span class="glyph" aria-hidden="true"><b>&#x273B;</b></span>
+            <span class="ok" aria-hidden="true">Copied</span>
+          </button>
+        </div>
+        <p class="then">Then type <kbd>/wrapped</kbd> in Claude Code.<span>Runs locally. Nothing leaves your machine. <a href="demo.html">See the demo story</a></span></p>
+        <div class="acts" style="margin-top:22px">
+          <button class="btn" type="button" id="retry">Walk it again</button>
+          <button class="btn" type="button" id="share">Share the site</button>
+          <a class="btn star" id="gh" href="#" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg> Star on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<div class="grain" id="grain" aria-hidden="true"></div>
+<div aria-live="polite" id="live" class="vh"></div>
+
+<script>
+/* === SHARED: SPARK SPRITE START === */
+/* Our own pixel companion: a round little spark (a ball of petals) with two eyes. No legs; it hops.
+   Self-contained, no dependencies. Usage:
+     SparkSprite.draw(ctx, 'idle', x, y, px, {look: 1, blink: false});
+   x, y = top-left corner in canvas pixels (pass integers), px = size of one sprite pixel.
+   Frames are 13 x 13 string arrays: '#' body, '.' empty. Eyes are drawn by code from each frame's `eyes`. */
+var SparkSprite = (function(){
+  var PALETTE = {body:'#D97757', shade:'#BF5F3F', eye:'#1F1E1C'};
+  var SIZE = 13;
+  var FRAMES = {
+    idle: {eyes:{y:5, l:4, r:8, h:2}, rows:[
+      '......#......',
+      '..#...#...#..',
+      '...#.###.#...',
+      '...#######...',
+      '..#########..',
+      '..#########..',
+      '#############',
+      '..#########..',
+      '..#########..',
+      '...#######...',
+      '...#.###.#...',
+      '..#...#...#..',
+      '......#......']},
+    squash: {eyes:{y:7, l:4, r:8, h:2}, rows:[
+      '.............',
+      '.............',
+      '......#......',
+      '.#...###...#.',
+      '..#########..',
+      '.###########.',
+      '.###########.',
+      '#############',
+      '.###########.',
+      '.###########.',
+      '..#########..',
+      '.#...###...#.',
+      '......#......']},
+    air: {eyes:{y:4, l:5, r:7, h:2}, rows:[
+      '......#......',
+      '......#......',
+      '...#.###.#...',
+      '....#####....',
+      '...#######...',
+      '...#######...',
+      '.###########.',
+      '...#######...',
+      '...#######...',
+      '....#####....',
+      '...#.###.#...',
+      '......#......',
+      '......#......']}
+  };
+  /* a hop cycle to step through at about 12fps: [frame, lift in sprite pixels] */
+  var HOP = [['squash', 0], ['air', 3], ['idle', 5], ['air', 3]];
+  function draw(ctx, name, x, y, px, o){
+    o = o || {};
+    var f = FRAMES[name] || FRAMES.idle, rows = f.rows, r, c;
+    x = Math.round(x); y = Math.round(y); px = Math.max(1, Math.round(px));
+    ctx.fillStyle = o.body || PALETTE.body;
+    for (r = 0; r < SIZE; r++) for (c = 0; c < SIZE; c++) if (rows[r].charCodeAt(c) === 35) ctx.fillRect(x + c * px, y + r * px, px, px);
+    /* a one-pixel shade along the underside keeps it round */
+    ctx.fillStyle = o.shade || PALETTE.shade;
+    for (c = 0; c < SIZE; c++) for (r = SIZE - 1; r >= 0; r--) if (rows[r].charCodeAt(c) === 35) { if (r > 6) ctx.fillRect(x + c * px, y + r * px, px, px); break; }
+    var e = f.eyes, look = o.look > 0 ? 1 : o.look < 0 ? -1 : 0;
+    ctx.fillStyle = o.eye || PALETTE.eye;
+    if (o.blink) { ctx.fillRect(x + (e.l + look) * px, y + (e.y + 1) * px, px, px); ctx.fillRect(x + (e.r + look) * px, y + (e.y + 1) * px, px, px); }
+    else { ctx.fillRect(x + (e.l + look) * px, y + e.y * px, px, e.h * px); ctx.fillRect(x + (e.r + look) * px, y + e.y * px, px, e.h * px); }
+  }
+  /* the collectible: a tiny 7 x 7 pixel spark */
+  var PICKUP = ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'];
+  function pickup(ctx, x, y, px, color, core){
+    x = Math.round(x); y = Math.round(y); px = Math.max(1, Math.round(px));
+    ctx.fillStyle = color || '#F5F1EA';
+    for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) if (PICKUP[r].charCodeAt(c) === 35) ctx.fillRect(x + c * px, y + r * px, px, px);
+    ctx.fillStyle = core || PALETTE.body; ctx.fillRect(x + 3 * px, y + 3 * px, px, px);
+  }
+  return {SIZE: SIZE, PALETTE: PALETTE, FRAMES: FRAMES, HOP: HOP, draw: draw, pickup: pickup};
+})();
+/* === SHARED: SPARK SPRITE END === */
+
+/* === SHARED: DOT WORLD START === */
+/* A dot-matrix landscape renderer: everything is circles on a grid. Self-contained, no dependencies.
+   All functions take a 2D context and plain numbers in canvas pixels.
+     DotWorld.terrain(ctx, {w, base, step, r, offset, amp, wl, seed, color, depth, under})  rolling hills, filled down to `base`;
+                                                                                    `under` (optional colour) paints a solid backing first
+     DotWorld.ground(ctx, {w, y, step, r, offset, color})                            a dotted ground line
+     DotWorld.trees(ctx, {w, base, step, r, offset, every, seed, color})             dot pines scattered along the ground
+     DotWorld.disc(ctx, cx, cy, radius, step, r, color)                              a dot-matrix sun
+     DotWorld.stars(ctx, {w, h, n, seed, r, color})                                  a few fixed stars
+     DotWorld.text(ctx, 'WRAPPED', x, y, step, r, color)                             5 x 7 dot lettering; returns its width
+     DotWorld.mix('#191817', '#F5F1EA', t)                                           colour blend, returns 'rgb(...)' */
+var DotWorld = (function(){
+  var TAU = Math.PI * 2;
+  function hash(n){ var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function hex(c){ c = c.replace('#', ''); return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)]; }
+  function mix(a, b, t){ var A = hex(a), B = hex(b); t = t < 0 ? 0 : t > 1 ? 1 : t; return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')'; }
+  function height(wx, wl, seed){ return (Math.sin(wx / wl + seed) * .58 + Math.sin(wx / (wl * .41) + seed * 2.3) * .3 + Math.sin(wx / (wl * .17) + seed * 5.1) * .12) * .5 + .5; }
+  function dot(ctx, x, y, r){ ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+  function terrain(ctx, o){
+    var step = o.step, first = Math.floor(o.offset / step), shift = o.offset - first * step, cols = Math.ceil(o.w / step) + 2, depth = o.depth || 99;
+    var k, x, top, rows, j;
+    if (o.under) {   /* optional solid backing in the sky colour, so whatever is behind the hill stays behind it */
+      ctx.fillStyle = o.under;
+      for (k = -1; k < cols; k++) { top = Math.round(height((first + k) * step, o.wl, o.seed) * o.amp / step); ctx.fillRect(Math.floor(k * step - shift - step / 2), o.base - top * step - step / 2, Math.ceil(step) + 1, top * step + step); }
+    }
+    ctx.fillStyle = o.color; ctx.beginPath();
+    for (k = -1; k < cols; k++) {
+      x = k * step - shift; top = Math.round(height((first + k) * step, o.wl, o.seed) * o.amp / step); rows = Math.min(top, depth);
+      for (j = top; j > top - rows - 1 && j >= 0; j--) dot(ctx, x, o.base - j * step, o.r);
+    }
+    ctx.fill();
+  }
+  function ground(ctx, o){
+    var step = o.step, shift = o.offset - Math.floor(o.offset / step) * step;
+    ctx.fillStyle = o.color; ctx.beginPath();
+    for (var x = -shift; x < o.w + step; x += step) dot(ctx, x, o.y, o.r);
+    ctx.fill();
+  }
+  var PINE = [1, 1, 3, 3, 5, 5, 7];
+  function tree(ctx, x, base, step, r, size){
+    var rows = PINE.length, s = step * size;
+    for (var t = 0; t < 2; t++) dot(ctx, x, base - (t + 1) * s, r * size);
+    for (var i = 0; i < rows; i++) { var n = PINE[i], y = base - (2 + rows - i) * s; for (var c = 0; c < n; c++) dot(ctx, x + (c - (n - 1) / 2) * s, y, r * size); }
+  }
+  function trees(ctx, o){
+    var every = o.every, first = Math.floor(o.offset / every) - 1, n = Math.ceil(o.w / every) + 3;
+    ctx.fillStyle = o.color; ctx.beginPath();
+    for (var k = 0; k < n; k++) {
+      var id = first + k, h = hash(id * 3.7 + o.seed);
+      if (h < .34) continue;
+      tree(ctx, id * every + hash(id + o.seed * 9) * every * .6 - o.offset, o.base, o.step, o.r, .7 + hash(id * 1.9 + o.seed) * .7);
+    }
+    ctx.fill();
+  }
+  function disc(ctx, cx, cy, radius, step, r, color){
+    var n = Math.ceil(radius / step);
+    ctx.fillStyle = color; ctx.beginPath();
+    for (var j = -n; j <= n; j++) for (var i = -n; i <= n; i++) if (i * i + j * j <= n * n + n * .4) dot(ctx, cx + i * step, cy + j * step, r);
+    ctx.fill();
+  }
+  function stars(ctx, o){
+    ctx.fillStyle = o.color; ctx.beginPath();
+    for (var i = 0; i < o.n; i++) dot(ctx, hash(i * 2.1 + o.seed) * o.w, hash(i * 5.3 + o.seed) * o.h, o.r * (.6 + hash(i + 77) * .8));
+    ctx.fill();
+  }
+  var FONT = {
+    W:['#...#','#...#','#...#','#.#.#','#.#.#','##.##','#...#'], R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#'], A:['.###.','#...#','#...#','#####','#...#','#...#','#...#'],
+    P:['####.','#...#','#...#','####.','#....','#....','#....'], E:['#####','#....','#....','####.','#....','#....','#####'], D:['####.','#...#','#...#','#...#','#...#','#...#','####.'],
+    '2':['.###.','#...#','....#','...#.','..#..','.#...','#####'], '0':['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'], '6':['.###.','#....','#....','####.','#...#','#...#','.###.'],
+    ' ':['.....','.....','.....','.....','.....','.....','.....']
+  };
+  function text(ctx, str, x, y, step, r, color){
+    ctx.fillStyle = color; ctx.beginPath();
+    for (var g = 0; g < str.length; g++) {
+      var G = FONT[str.charAt(g)] || FONT[' '];
+      for (var row = 0; row < 7; row++) for (var c = 0; c < 5; c++) if (G[row].charCodeAt(c) === 35) dot(ctx, x + (g * 6 + c) * step, y + row * step, r);
+    }
+    ctx.fill();
+    return (str.length * 6 - 1) * step;
+  }
+  return {hash: hash, mix: mix, height: height, terrain: terrain, ground: ground, trees: trees, disc: disc, stars: stars, text: text, FONT: FONT};
+})();
+/* === SHARED: DOT WORLD END === */
+
+/* === SHARED: CLAWD START === */
+/* Clawd, as pixel rectangles. Self-contained, no dependencies.
+   Drawn from the exact geometry of the supplied icon (assets/clawd.svg, 24 x 24 viewBox), as rectangles in icon units:
+   body x3-21 y5-17, arms x0-3 and x21-24 at y11-14, eyes x6-7.5 and x16.5-18 at y8-11, four legs 1.5 wide down to y20.
+   draw(ctx, frame, x, y, u, opts): x, y = top-left of the 24 x 15 box (icon y5..y20), u = canvas pixels per icon unit
+   (use an even integer so the half units stay crisp). Frames: idle, walkA, walkB, cheer, sit, duck. opts: {look, blink, sad}; sad draws the eyes as x x. */
+var ClawdSprite = (function(){
+  var PALETTE = {body:'#D97757', eye:'#1F1E1C'}, W = 24, H = 15;
+  var LEGS = [4.5, 7.5, 15, 18];
+  var FRAMES = {idle:{arm:11, cut:[0, 0, 0, 0]}, walkA:{arm:11, cut:[1.5, 0, 1.5, 0]}, walkB:{arm:11, cut:[0, 1.5, 0, 1.5]}, cheer:{arm:8, cut:[0, 0, 0, 0]}, sit:{arm:11, cut:[3, 3, 3, 3], drop:3}, duck:{arm:13, cut:[0, 0, 0, 0], by:10, bh:7, ey:11.5, eh:2}};
+  /* a walk cycle to step through at about 12fps: [frame, lift in icon units] */
+  var WALK = [['walkA', 0], ['idle', .5], ['walkB', 0], ['idle', .5]];
+  function draw(ctx, name, x, y, u, o){
+    o = o || {};
+    var f = FRAMES[name] || FRAMES.idle, look = o.look > 0 ? .5 : o.look < 0 ? -.5 : 0, i;
+    x = Math.round(x); y = Math.round(y) - 5 * u + Math.round((f.drop || 0) * u);
+    function R(ax, ay, w, h){ ctx.fillRect(x + Math.round(ax * u), y + Math.round(ay * u), Math.round(w * u), Math.round(h * u)); }
+    ctx.fillStyle = o.body || PALETTE.body;
+    R(3, f.by || 5, 18, f.bh || 12);                  /* body */
+    R(0, f.arm, 3, 3); R(21, f.arm, 3, 3);            /* arms */
+    for (i = 0; i < 4; i++) R(LEGS[i], 17, 1.5, 3 - f.cut[i]);
+    if (!o.blink) {                                   /* eyes; a blink leaves them filled */
+      var ey = f.ey || 8, eh = f.eh || 3;
+      ctx.fillStyle = o.eye || PALETTE.eye;
+      if (o.sad) { for (i = 0; i < 2; i++) { var ex = i ? 15.75 : 5.25; R(ex, 8, 1, 1); R(ex + 2, 8, 1, 1); R(ex + 1, 9, 1, 1); R(ex, 10, 1, 1); R(ex + 2, 10, 1, 1); } }
+      else { R(6 + look, ey, 1.5, eh); R(16.5 + look, ey, 1.5, eh); }
+    }
+  }
+  return {W: W, H: H, PALETTE: PALETTE, FRAMES: FRAMES, WALK: WALK, draw: draw};
+})();
+/* === SHARED: CLAWD END === */
+
+(function(){
+'use strict';
+const GITHUB_URL = "https://github.com/0xpratzyy/claude-wrapped";
+/* analytics: named events on top of PostHog autocapture; never blocks the game */
+function track(name, props, opts){ try { if (window.posthog && posthog.capture) posthog.capture(name, props || {}, opts); } catch (e) {} }
+var runs = 0, runStart = 0;
+
+var root = document.documentElement;
+var Q = new URLSearchParams(location.search);
+var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
+var $ = function(s, r){ return (r || document).querySelector(s); };
+function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+var mix = DotWorld.mix;
+function tri(n, d, y, w, f){ return f > 0 ? mix(d, y, f) : mix(n, d, w); }
+
+/* paper grain: one small noise tile */
+(function(){
+  var c = document.createElement('canvas'); c.width = c.height = 180;
+  var x = c.getContext('2d'), im = x.createImageData(180, 180), d = im.data;
+  for (var i = 0; i < d.length; i += 4) { var v = Math.random() < .5 ? 20 : 235; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 255 | 0; }
+  x.putImageData(im, 0, 0);
+  $('#grain').style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+})();
+
+/* ---------- elements ---------- */
+var stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d');
+var startEl = $('#start'), monEl = $('#mon'), ticksEl = $('#ticks'), factEl = $('#fact'), factM = $('#factM'), factT = $('#factT'), factR = $('#factR');
+var endEl = $('#end'), endK = $('#endK'), endH = $('#endH'), endS = $('#endS'), retryBtn = $('#retry'), banner = $('#banner'), live = $('#live');
+$('#gh').href = GITHUB_URL;
+$('#gh').addEventListener('click', function(){ track('github_clicked', {kind: endKind}); });
+/* the refs.video stripe: the click that matters most, so it is sent at once and tagged with where the visitor was */
+function stripClick(e){
+  var el = $('#strip'), where = endEl.classList.contains('on') ? 'end_card' : state === 'run' ? 'walking' : state === 'start' ? 'start_screen' : 'finished';
+  var u = new URL(el.href); u.searchParams.set('utm_content', where); el.href = u.toString();
+  track('promo_strip_clicked', {destination: 'refs.video', placement: 'top_strip', where: where, month: MONTHS[Math.max(0, month)], walk_progress: Math.round(clamp(dist / TOTAL, 0, 1) * 100), copy: getComputedStyle($('.l', el)).display !== 'none' ? 'long' : 'short', new_tab_click: e.type === 'auxclick' || e.metaKey || e.ctrlKey}, {send_instantly: true, transport: 'sendBeacon'});
+}
+$('#strip').addEventListener('click', stripClick);
+$('#strip').addEventListener('auxclick', function(e){ if (e.button === 1) stripClick(e); });
+document.querySelector('.then a').addEventListener('click', function(){ track('demo_link_clicked', {kind: endKind}); });
+var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/* 2026 with Claude, one beat per month: t is the headline, r a second line.
+   Dates checked on anthropic.com/news and claude.com/resources/articles; the full source list is in the hand-over notes. */
+var HIST = [
+  {t: 'Claude Cowork launches as a research preview', r: 'Also: work tools open as interactive connectors'},
+  {t: 'Opus 4.6 launches, with agent teams in Claude Code', r: 'Also: Sonnet 4.6 · Claude Code Security preview'},
+  {t: 'Auto mode arrives in Claude Code', r: 'Also: Code Review · Claude can use your computer'},
+  {t: 'Opus 4.7 launches, plus /ultrareview', r: 'Also: Routines · a redesigned desktop app'},
+  {t: 'Opus 4.8 launches with dynamic workflows', r: 'Also: agent view puts every session on one screen'},
+  {t: 'Fable 5 and Sonnet 5 launch', r: 'Also: Claude Code can publish artifacts'},
+  {t: 'Opus 5 launches', r: 'Also: Cowork comes to web and mobile'},
+  {t: 'Auto mode becomes the Claude Code default', r: 'Also: sessions on your own compute · Claude in Chrome GA'},
+  {t: 'Fable 5.1, Opus 5.5 and Sonnet 5.5 launch', r: 'Three new models in four weeks'},
+  {t: 'Haiku 5.5 launches', r: 'Also: mods for Claude Code · Code Review is GA'},
+  {t: 'Fable 5.2 launches', r: 'Also: Claude Ship and /ship arrive in Claude Code'},
+  {t: 'Claude comes to Apple Watch', r: 'Then you type /wrapped.'}
+];
+if (matchMedia('(pointer:coarse)').matches) $('#howto').textContent = 'Tap to jump \u00b7 hold to speed up';
+ticksEl.innerHTML = MONTHS.map(function(){ return '<b></b>'; }).join('');
+var tickEls = Array.prototype.slice.call(ticksEl.children);
+
+/* ---------- sound: off until asked ---------- */
+var AC = null, soundOn = false, snd = $('#snd');
+function tone(f, at, dur, vol, type, to){
+  if (!soundOn || !AC) return;
+  var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+  o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur * .8);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+}
+var sfx = {
+  jump: function(){ tone(330, 0, .12, .04, 'square', 620); },
+  spark: function(){ tone(880, 0, .09, .035, 'square'); tone(1320, .06, .14, .03, 'square'); },
+  hit: function(){ tone(150, 0, .28, .09, 'sawtooth', 50); },
+  win: function(){ tone(293.66, 0, 1.6, .06, 'sine'); tone(440, .12, 1.7, .05, 'sine'); tone(587.33, .3, 1.6, .04, 'sine'); }
+};
+snd.addEventListener('click', function(e){
+  e.stopPropagation();
+  soundOn = !soundOn;
+  track('sound_toggled', {on: soundOn});
+  if (soundOn && !AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { soundOn = false; } }
+  if (soundOn && AC && AC.state === 'suspended') AC.resume();
+  snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) sfx.spark();
+});
+
+/* ---------- world metrics ---------- */
+var W = 0, H = 0, dpr = 1, wide = false, groundY = 0, charX = 0, U = 4, PX = 4, sc = 1, STEP = 14, monthLen = 2400, TOTAL = 28800, now = 0, titleS = 8, titleY = 100, stripH = 32;
+function measure(){
+  W = root.clientWidth; H = window.innerHeight; wide = W >= 760;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  U = W < 560 || H < 480 ? 3 : 4; sc = U / 4; PX = U;
+  STEP = wide ? 15 : 11;
+  groundY = Math.floor((H - clamp(H * .09, 54, 84)) / STEP) * STEP;
+  charX = Math.round(clamp(W * .16, 40, 240));
+  monthLen = Math.round(2400 * clamp(W / 1150, .62, 1)); TOTAL = monthLen * 12;
+  titleS = Math.max(5, Math.min(Math.floor(W * (wide ? .78 : .9) / 41), Math.floor(H * .15 / 7)));
+  stripH = $('#strip').offsetHeight;
+  titleY = Math.round(Math.max(H * (H < 480 ? .1 : wide ? .12 : .15), 56 + stripH));
+  startEl.style.top = Math.round(titleY + titleS * 7 + (H < 480 ? 16 : wide ? 34 : 26)) + 'px';
+}
+
+/* ---------- game state ---------- */
+var state = 'start';            /* start | run | win */
+var dist = 0, speed = 0, month = -1, y = 0, vy = 0, onGround = true, jumps = 0, holding = false, holdT = 0, ducking = false, duckT = 0;
+var fast = false, fastUsed = false, obstacles = [], pickups = [], parts = [], nextSpawn = 0, stateT = 0, winT = 0, idle = 0, factTimer = 0, sinking = 0, skipped = false, paused = false, flash = 0;
+var G = 2600, VJ = 880, VJ2 = 760;
+
+function reset(startMonth){
+  dist = (startMonth || 0) * monthLen; month = -1; y = 0; vy = 0; onGround = true; jumps = 0; holding = false; ducking = false; duckT = 0;
+  fast = false; fastUsed = false; obstacles = []; pickups = []; parts = []; nextSpawn = dist + W * .9 + 200; stateT = 0; winT = 0; sinking = 0; flash = 0;
+}
+function setState(s){
+  state = s; stateT = 0;
+  stage.classList.toggle('playing', s === 'run');
+  startEl.classList.toggle('off', s !== 'start');
+}
+function startRun(){
+  if (state === 'run') return;
+  var m = parseInt(Q.get('m'), 10);        /* ?m=11 starts in December: a practice shortcut, handy for testing */
+  reset(isFinite(m) ? clamp(m, 0, 11) : 0);
+  closeEnd(); banner.classList.remove('on'); endKind = '';
+  setState('run');
+  runs++; runStart = Date.now();
+  track('walk_started', {start_month: MONTHS[isFinite(m) ? clamp(m, 0, 11) : 0], attempt: runs});
+}
+function curSpeed(){ return lerp(400, 500, clamp(dist / TOTAL, 0, 1)) * clamp(W / 1150, .62, 1) * (fast ? 2.4 : 1); }
+
+/* ---------- bugs and sparks: nothing here can hurt you ---------- */
+function spawn(){
+  var v = curSpeed() / (fast ? 2.4 : 1);
+  obstacles.push({type: 'bug', x: nextSpawn, w: 11 * PX, t: Math.random() * 10});
+  var gap = v * (1.6 + Math.random() * 1.4), r = Math.random();
+  if (r < .55) { var n = 3 + (Math.random() * 3 | 0), hy = (30 + Math.random() * 100) * sc, arc = Math.random() < .5; for (var i = 0; i < n; i++) pickups.push({x: nextSpawn + gap * .4 + i * 46 * sc, hy: hy + (arc ? Math.sin(i / (n - 1) * Math.PI) * 44 * sc : 0)}); }
+  nextSpawn += gap;
+}
+function burst(x, yy, n, cols, power){
+  for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = (.3 + Math.random()) * power; parts.push({x: x, y: yy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .5, life: 0, max: .5 + Math.random() * .7, s: Math.random() < .5 ? PX : PX * 1.5, c: cols[i % cols.length]}); }
+}
+function showFact(m){
+  factM.textContent = MONTH_NAMES[m] + ' 2026'; factT.textContent = HIST[m].t;
+  factR.textContent = HIST[m].r || '';
+  factEl.classList.add('on'); factTimer = 4.4;
+}
+function setMonth(m){
+  if (state === 'run' && m > 0) track('month_reached', {month: MONTHS[m], month_index: m, attempt: runs, fast: fast});
+  month = m; monEl.textContent = MONTHS[m];
+  tickEls.forEach(function(b, i){ b.classList.toggle('on', i <= m); });
+  if (state === 'run') showFact(m);
+}
+
+/* ---------- input ---------- */
+function press(){
+  if (state === 'start') { startRun(); return; }
+  if (state !== 'run') return;
+  if (onGround) { vy = -VJ * sc; onGround = false; jumps = 1; holding = true; holdT = 0; sfx.jump(); }
+  else if (jumps < 2) { vy = -VJ2 * sc; jumps = 2; holding = true; holdT = 0; sfx.jump(); burst(charX + 12 * U, groundY - y - 4, 6, ['#F5F1EA'], 90); }
+}
+function release(){ holding = false; }
+function setFast(on){
+  if (on && state !== 'run') return;
+  fast = on;
+  if (on && !fastUsed) { fastUsed = true; track('fast_forward_used', {month: MONTHS[Math.max(0, month)]}); }
+}
+window.addEventListener('keydown', function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key, inEnd = endEl.classList.contains('on');
+  if (inEnd) { if ((k === 'Enter' || k === ' ') && !(e.target && /^(BUTTON|A)$/.test(e.target.tagName)) && stateT > .5) { e.preventDefault(); startRun(); } return; }
+  if (e.target && e.target.tagName === 'BUTTON' && (k === ' ' || k === 'Enter') && e.target.id !== 'go') return;
+  if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); if (!e.repeat) press(); }
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); setFast(true); }
+});
+window.addEventListener('keyup', function(e){
+  var k = e.key;
+  if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W') release();
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') setFast(false);
+});
+/* touch and mouse: a quick tap jumps, pressing and holding speeds up */
+var touch = null;
+cv.addEventListener('pointerdown', function(e){
+  if (e.button > 0) return;
+  if (state !== 'run') { press(); return; }
+  touch = {t: setTimeout(function(){ if (touch) { touch.held = true; setFast(true); } }, 240)};
+});
+function endTouch(){ if (!touch) return; clearTimeout(touch.t); if (touch.held) setFast(false); else press(); touch = null; release(); }
+window.addEventListener('pointerup', endTouch);
+window.addEventListener('pointercancel', function(){ if (touch) { clearTimeout(touch.t); touch = null; setFast(false); } });
+window.addEventListener('blur', function(){ setFast(false); });
+$('#go').addEventListener('click', function(e){ e.stopPropagation(); startRun(); });
+document.addEventListener('visibilitychange', function(){ paused = document.hidden; lastT = 0; });
+
+/* ---------- update (fixed timestep) ---------- */
+function clawdBox(){ return {l: dist + 4 * U, r: dist + 20 * U, b: y, t: y + 14 * U}; }
+function update(dt){
+  stateT += dt;
+  if (factTimer > 0) { factTimer -= dt; if (factTimer <= 0) factEl.classList.remove('on'); }
+  if (flash > 0) flash -= dt;
+  for (var k = parts.length - 1; k >= 0; k--) { var p = parts[k]; p.life += dt; if (p.life > p.max) { parts.splice(k, 1); continue; } p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  if (state === 'start') { idle += dt; return; }
+  if (state === 'win') {
+    winT += dt;
+    if (y > 0 || vy < 0) { vy += G * sc * dt; y -= vy * dt; if (y <= 0) { y = 0; vy = 0; } }
+    if (winT < 2.4 && Math.random() < dt * 26) burst(charX + 12 * U, groundY - 12 * U, 3, ['#D97757', '#BF5F3F', '#E7B19A', '#F5F1EA'], 420);
+    return;
+  }
+
+  /* run */
+  speed = curSpeed();
+  dist += speed * dt;
+  if (!onGround) {
+    if (holding && vy < 0 && holdT < .26) { holdT += dt; vy += G * sc * .5 * dt; } else vy += G * sc * dt;
+    y -= vy * dt;
+    if (y <= 0) { y = 0; vy = 0; onGround = true; jumps = 0; }
+  }
+  var m = Math.min(11, Math.floor(dist / monthLen));
+  if (m !== month) setMonth(m);
+  if (dist >= TOTAL) { dist = TOTAL; fast = false; setState('win'); vy = -VJ * sc * .7; sfx.win(); banner.classList.add('on'); finish('win'); return; }
+  while (nextSpawn < dist + W + 120 && nextSpawn < TOTAL - 520) spawn();
+
+  var b = clawdBox(), i, o;
+  for (i = obstacles.length - 1; i >= 0; i--) {
+    o = obstacles[i]; o.t += dt; o.x -= 46 * sc * dt;
+    if (o.x + o.w < dist - charX - 60) { obstacles.splice(i, 1); continue; }
+    /* touch a bug and it is fixed: a little pop, nothing else */
+    if (b.r > o.x + 5 * sc && b.l < o.x + o.w - 5 * sc && b.b < 7 * PX - 2 * sc) { obstacles.splice(i, 1); sfx.spark(); burst(charX + (o.x - dist) + o.w / 2, groundY - 4 * PX, 10, ['#D97757', '#F5F1EA'], 200); }
+  }
+  for (i = pickups.length - 1; i >= 0; i--) {
+    var c = pickups[i];
+    if (c.x < dist - charX - 40) { pickups.splice(i, 1); continue; }
+    if (b.r + 8 > c.x - 12 * sc && b.l - 8 < c.x + 12 * sc && b.t + 10 > c.hy - 12 * sc && b.b - 10 < c.hy + 12 * sc) {
+      pickups.splice(i, 1); sfx.spark(); burst(charX + (c.x - dist), groundY - c.hy, 7, ['#D97757', '#F5F1EA'], 150);
+    }
+  }
+}
+
+/* ---------- end card ---------- */
+var endKind = '';
+function finish(kind){
+  var secs = runStart ? Math.round((Date.now() - runStart) / 1000) : 0;
+  if (runStart || state === 'start') track(kind === 'win' ? 'walk_finished' : 'walk_skipped', {month: MONTHS[Math.max(0, month)], month_index: Math.max(0, month), walk_seconds: secs, attempt: runs, fast_used: fastUsed, from_state: state});
+  runStart = 0;
+  endKind = kind; factTimer = 0; factEl.classList.remove('on');
+  var line = 'Hours together, streaks, top projects and your Claude personality, built from your own Claude Code history.';
+  if (kind === 'win') { endK.textContent = 'December 31, 2026'; endH.innerHTML = 'That was everyone\u2019s 2026. <em>Now make yours.</em>'; endS.textContent = line; retryBtn.textContent = 'Walk it again'; }
+  else { endK.textContent = 'Straight to the good part'; endH.innerHTML = 'Make your own <em>2026 card.</em>'; endS.textContent = (RM ? 'Motion is turned down on this device, so here is the short version. ' : '') + line; retryBtn.textContent = RM ? 'Take the walk anyway' : 'Take the walk'; }
+  live.textContent = endH.textContent + ' ' + endS.textContent;
+  setTimeout(openEnd, kind === 'win' ? 2600 : 0);
+}
+function openEnd(){
+  if (state === 'run') return;
+  if (RM) endEl.style.transition = 'none';
+  endEl.classList.add('on'); endEl.scrollTop = 0; banner.classList.remove('on');
+  track('end_card_viewed', {kind: endKind || 'skip'});
+  try { $('.copy').focus({preventScroll: true}); } catch (e) {}
+}
+function closeEnd(){ endEl.classList.remove('on'); }
+retryBtn.addEventListener('click', function(){ track('retry_clicked', {kind: endKind, label: retryBtn.textContent}); startRun(); });
+$('#skip').addEventListener('click', function(e){
+  e.preventDefault();
+  if (state === 'run') { fast = false; setState('win'); winT = 9; finish('skip'); return; }
+  finish(state === 'start' ? 'skip' : endKind || 'skip');
+});
+$('#share').addEventListener('click', function(){
+  var b = this, text = 'A one-minute walk through 2026 with Claude, then your own year with Claude Code, wrapped.', url = 'https://claudewrapped.xyz';
+  function done(msg){ if (b.dataset.busy) return; b.dataset.busy = '1'; var old = b.textContent; b.textContent = msg; setTimeout(function(){ b.textContent = old; delete b.dataset.busy; }, 1800); }
+  var native = !!(navigator.share && matchMedia('(pointer:coarse)').matches);
+  track('share_clicked', {kind: endKind || 'skip', method: native ? 'native' : 'copy'});
+  if (native) navigator.share({text: text, url: url}).then(function(){ track('share_completed', {kind: endKind || 'skip'}); }).catch(function(){});
+  else copyText(text + ' ' + url).then(function(){ done('Copied'); }).catch(function(){ done('Could not copy'); });
+});
+
+/* copy, with the spinner morph */
+var btn = $('.copy'), gb = $('.glyph b', btn), t1 = 0, t2 = 0, t3 = 0;
+function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function legacyCopy(t){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); } finally { ta.remove(); }
+  });
+}
+btn.addEventListener('click', function(){
+  track('install_command_copied', {kind: endKind || 'none'});
+  copyText(btn.dataset.copy).then(function(){
+    clearTimeout(t1); clearTimeout(t2); clearInterval(t3);
+    btn.classList.remove('done'); btn.classList.add('busy');
+    var GL = ['·', '✢', '✳', '✶', '✻', '✽'], k = 0;
+    gb.textContent = GL[0];
+    if (!RM) t3 = setInterval(function(){ k = (k + 1) % GL.length; gb.textContent = GL[k]; }, 90);
+    t1 = setTimeout(function(){ clearInterval(t3); btn.classList.remove('busy'); btn.classList.add('done'); live.textContent = 'Install command copied'; }, RM ? 0 : 620);
+    t2 = setTimeout(function(){ btn.classList.remove('done'); }, 2600);
+  }).catch(function(){
+    var r = document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code'));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    live.textContent = 'Command selected. Copy it with your keyboard.';
+  });
+});
+
+/* ---------- sky life: everything here is small, slow and made of dots ---------- */
+var hash = DotWorld.hash, TAU = Math.PI * 2;
+function dotAt(x, y, rr){ ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); }
+var CLOUD = [[2, 3], [1, 6], [0, 8], [1, 6]];   /* rows of [indent, length], in dots */
+function skyLife(w, fe, wx, sky, s, r, rise){
+  var night = (1 - w * .75) * (1 - fe), i, x, y;
+  /* stars that twinkle */
+  if (night > .02) {
+    ctx.fillStyle = '#A29D96';
+    for (i = 0; i < (wide ? 60 : 30); i++) {
+      var tw = RM ? .8 : .55 + .45 * Math.sin(now * (.6 + hash(i + 31) * 1.6) + hash(i) * 40);
+      ctx.globalAlpha = night * tw;
+      dotAt(hash(i * 2.1 + 4) * W, hash(i * 5.3 + 4) * groundY * .72, 1 + hash(i + 77) * 1.3);
+    }
+    /* now and then, a shooting star */
+    var slot = Math.floor(now / 6.5), st = (now - slot * 6.5) / .8;
+    if (!RM && st < 1 && hash(slot + 9) > .35 && night > .3) {
+      var x0 = (.15 + hash(slot) * .6) * W, y0 = (.06 + hash(slot + 3) * .22) * H;
+      ctx.fillStyle = '#E9E3D8';
+      for (i = 0; i < 7; i++) { var q = st - i * .05; if (q < 0) break; ctx.globalAlpha = night * (1 - st) * (1 - i / 7); dotAt(x0 + q * W * .22, y0 + q * W * .1, Math.max(.6, 2.4 - i * .28)); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  /* a crescent moon that sets as the sun comes up */
+  var mr = Math.min(W, H) * .055, mxp = Math.round(W * (wide ? .14 : .8) / s) * s, myp = Math.round(((wide ? H * .46 : Math.max(H * .1, 56 + stripH + mr)) + rise * (groundY - H * .2)) / s) * s;
+  if (myp - mr < groundY && (wide || state !== 'start')) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, groundY - s * .5); ctx.clip();
+    ctx.globalAlpha = 1 - fe;
+    DotWorld.disc(ctx, mxp, myp, mr, s * .5, s * .17, '#D1CDC4');
+    ctx.fillStyle = sky; ctx.beginPath(); ctx.arc(mxp + mr * .5, myp - mr * .28, mr * .95, 0, TAU); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  /* dot clouds, drifting on their own and sliding with the walk */
+  ctx.fillStyle = tri('#272523', '#463833', '#E9E2D6', w, fe);
+  var span = W + 420, cs = s * .8;
+  for (i = 0; i < (wide ? 4 : 3); i++) {
+    var sc = .7 + hash(i + 50) * .8;
+    x = ((hash(i + 60) * span + now * (5 + hash(i + 70) * 7) - wx * (.06 + hash(i + 80) * .08)) % span + span) % span - 210;
+    y = Math.round((.1 + hash(i + 90) * .3) * groundY / cs) * cs;
+    ctx.beginPath();
+    for (var row = 0; row < 4; row++) for (var c = 0; c < CLOUD[row][1]; c++) { var px2 = Math.round(x / cs) * cs + (CLOUD[row][0] + c) * cs * sc, py2 = y + row * cs * sc; ctx.moveTo(px2 + r * .8 * sc, py2); ctx.arc(px2, py2, r * .8 * sc, 0, TAU); }
+    ctx.fill();
+  }
+  /* birds, once it is day */
+  if (fe > .05 && !RM) {
+    ctx.fillStyle = '#6B655C'; ctx.globalAlpha = fe * .8;
+    for (i = 0; i < 4; i++) {
+      var bx = ((hash(i + 11) * span + now * (26 + i * 7)) % span) - 200, by = (.1 + hash(i + 12) * .22) * H + Math.sin(now * .8 + i) * 8, up = Math.floor(now * 3 + i) % 2 ? -1 : 1, bs = 4;
+      for (var k = -2; k <= 2; k++) dotAt(Math.round(bx + k * bs), Math.round(by + Math.abs(k) * bs * .8 * up), 1.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function fireflies(w, fe, wx){
+  var a = (1 - fe) * (1 - w * .5); if (a < .05 || RM) return;
+  var span = W + 200;
+  for (var i = 0; i < (wide ? 12 : 7); i++) {
+    var ph = hash(i + 21) * 30, x = ((hash(i + 22) * span - wx * .72) % span + span) % span - 100 + Math.sin(now * .7 + ph) * 16;
+    var y = groundY - 18 - hash(i + 23) * 90 + Math.sin(now * 1.1 + ph * 2) * 10, on = .5 + .5 * Math.sin(now * (1.4 + hash(i + 24)) + ph);
+    ctx.globalAlpha = a * on * on; ctx.fillStyle = i % 3 ? '#E7B19A' : '#F5F1EA';
+    dotAt(Math.round(x), Math.round(y), 1.8);
+  }
+  ctx.globalAlpha = 1;
+}
+
+
+/* ---------- drawing ---------- */
+/* the year's light: [progress, warmth, daylight] */
+var LIGHT = [[0, 0, 0], [.06, 1, 0], [.16, 1, 1], [.5, 1, 1], [.6, 1, 0], [.68, 0, 0], [.9, 0, 0], [.97, 1, 0], [1, 1, .12]];
+function light(p){
+  for (var i = 1; i < LIGHT.length; i++) if (p <= LIGHT[i][0]) { var a = LIGHT[i - 1], b = LIGHT[i], t = (p - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  return [1, .12];
+}
+var BUG = ['..#.....#..', '...#...#...', '..#######..', '.#########.', '###########', '.#########.'], BUGLEGS = ['.#..#..#...', '..#..#..#..'];
+function px(rows, x, yy, p, col){
+  ctx.fillStyle = col;
+  for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) if (rows[r].charCodeAt(c) === 35) ctx.fillRect(Math.round(x) + c * p, Math.round(yy) + r * p, p, p);
+}
+/* the title lettering: the same 5 x 7 grid as DotWorld.FONT, set in small square pixels with even gaps */
+function squareText(str, x, yy, step, col){
+  var d = Math.max(2, Math.round(step * .62)), off = Math.round((step - d) / 2);
+  ctx.fillStyle = col;
+  for (var g = 0; g < str.length; g++) {
+    var G = DotWorld.FONT[str.charAt(g)] || DotWorld.FONT[' '];
+    for (var row = 0; row < 7; row++) for (var c = 0; c < 5; c++) if (G[row].charCodeAt(c) === 35) ctx.fillRect(Math.round(x + (g * 6 + c) * step) + off, Math.round(yy + row * step) + off, d, d);
+  }
+}
+function label(text, x, yy, col){ ctx.font = '500 ' + Math.round(10 * Math.max(.9, sc)) + 'px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.fillText(text, Math.round(x), Math.round(yy)); }
+
+function render(){
+  var p = clamp(dist / TOTAL, 0, 1), L = light(p), w = L[0], fe = L[1];
+  if (state === 'win') { var e = clamp(winT / 2.6, 0, 1); e = e * e * (3 - 2 * e); fe = lerp(fe, 1, e); }
+  var wx = dist, s = STEP, r = s * .3;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* dawn and dusk pass through a warm peach, never grey */
+  var sky = fe <= 0 ? mix('#191817', '#2A221F', w) : fe < .5 ? mix('#2A221F', '#E0B29B', fe * 2) : mix('#E0B29B', '#F5F1EA', (fe - .5) * 2);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  stage.classList.toggle('day', fe > .5);
+
+  var sunR = Math.min(W, H) * (wide ? .15 : .17), rise = w * .55 + fe * .45;
+  skyLife(w, fe, wx, sky, s, r, rise);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, groundY - s * .5); ctx.clip();
+  DotWorld.disc(ctx, Math.round((W * (wide ? .7 : .68) - p * W * .12) / s) * s, Math.round((groundY + sunR * 1.15 - rise * (sunR * 1.15 + groundY * (wide ? .58 : .5))) / s) * s, sunR, s, r * 1.02, mix('#C66A57', '#D97757', w));
+  ctx.restore();
+
+  /* the title, built from dots */
+  var ta = state === 'start' ? 1 : state === 'run' ? 1 - clamp(stateT / .5, 0, 1) : 0;
+  if (ta > 0) {
+    var ts = titleS, tw = 41 * ts;
+    ctx.globalAlpha = ta;
+    squareText('WRAPPED', Math.round((W - tw) / 2), titleY, ts, mix('#E9E3D8', '#1F1E1C', fe));
+    ctx.globalAlpha = 1;
+  }
+
+  DotWorld.terrain(ctx, {w: W, base: groundY - s * 2, step: s, r: r * .62, offset: wx * .12 + 400, amp: H * .24, wl: 420, seed: 1.7, color: tri('#2E2C2A', '#4E3D37', '#E9E2D6', w, fe), depth: 60, under: sky});
+  DotWorld.terrain(ctx, {w: W, base: groundY - s, step: s, r: r * .78, offset: wx * .3 + 90, amp: H * .13, wl: 260, seed: 8.2, color: tri('#3D3B39', '#7A5446', '#DDD4C5', w, fe), depth: 60, under: sky});
+  DotWorld.trees(ctx, {w: W, base: groundY, step: s * .62, r: r * .74, offset: wx * .55, every: wide ? 190 : 150, seed: 3, color: tri('#5A5755', '#B2664F', '#BDB09C', w, fe)});
+  fireflies(w, fe, wx);
+  var gcol = tri('#77736F', '#D97757', '#1F1E1C', w, fe), fg = tri('#D1CDC4', '#E9E3D8', '#1F1E1C', w, fe), i, o, sx;
+  DotWorld.ground(ctx, {w: W, y: groundY, step: s, r: r * 1.12, offset: wx - charX, color: gcol});
+
+  /* months along the path */
+  ctx.font = '500 11px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = tri('#6E6A66', '#B98C7C', '#6B655C', w, fe);
+  for (var m = 0; m <= 12; m++) { var mxp = charX + m * monthLen - wx; if (mxp > -40 && mxp < W + 40) { ctx.fillRect(Math.round(mxp) - 1, groundY + 10, 2, 6); ctx.fillText(m < 12 ? MONTHS[m] : 'DEC 31', mxp, groundY + 32); } }
+
+  /* a flag at the start of every month: that is where its card comes from */
+  for (m = 0; m < 12; m++) {
+    var fx = Math.round(charX + m * monthLen + 30 * sc - wx); if (fx < -30 || fx > W + 30) continue;
+    var fs = Math.max(3, Math.round(4 * sc)), ftop = groundY - Math.round(r * 1.12) - 15 * fs;
+    ctx.fillStyle = fg; for (var fj = 0; fj < 7; fj++) ctx.fillRect(fx, ftop + fj * fs * 2, fs, fs);
+    ctx.fillStyle = '#D97757'; ctx.fillRect(fx + fs, ftop, fs * 3, fs); ctx.fillRect(fx + fs, ftop + fs, fs * 2, fs); ctx.fillRect(fx + fs, ftop + fs * 2, fs, fs);
+  }
+  /* bugs: harmless, they only want a hug */
+  for (i = 0; i < obstacles.length; i++) {
+    o = obstacles[i]; sx = charX + (o.x - wx);
+    if (sx > W + 40 || sx + o.w < -40) continue;
+    px(BUG, sx, groundY - r - 7 * PX, PX, fg); px([BUGLEGS[Math.floor(o.t * 10) % 2]], sx, groundY - r - PX, PX, fg);
+    ctx.fillStyle = '#D97757'; ctx.fillRect(Math.round(sx) + 2 * PX, Math.round(groundY - r - 4 * PX), PX, PX);
+  }
+  /* sparks to collect, just for the pop */
+  for (i = 0; i < pickups.length; i++) {
+    var c = pickups[i]; sx = charX + (c.x - wx); if (sx > W + 30 || sx < -30) continue;
+    var bobY = Math.round(Math.sin(now * 3 + c.x * .01) * 2);
+    SparkSprite.pickup(ctx, sx - 3.5 * (PX - 1), groundY - c.hy - 3.5 * (PX - 1) + bobY, PX - 1, fe > .5 ? '#1F1E1C' : '#F5F1EA', '#D97757');
+  }
+
+  /* Clawd */
+  var tick = Math.floor(now * 12), frame = 'idle', lift = 0, opts = {look: 0, blink: false};
+  if (state === 'run') {
+    if (!onGround) frame = vy < 0 ? 'cheer' : 'idle';
+    else { var hp = ClawdSprite.WALK[tick % 4]; frame = hp[0]; lift = hp[1]; }
+    opts.look = 1;
+  }
+  else if (state === 'win') { frame = Math.floor(now * 3) % 2 ? 'cheer' : 'idle'; }
+  else {
+    opts.blink = (now % 3.7) < .17;
+    var cyc = idle % 14;
+    if (cyc > 2.2 && cyc < 7) opts.look = Math.floor((cyc - 2.2) / 1.2) % 2 ? 1 : -1; else if (cyc > 9) frame = 'sit';
+  }
+  var cyTop = groundY - Math.round(r * 1.12) - ClawdSprite.H * U - Math.round(y) - Math.round(lift * U);
+  if (!(flash > 0 && Math.floor(now * 20) % 2)) ClawdSprite.draw(ctx, frame, charX, cyTop, U, opts);
+  for (i = 0; i < parts.length; i++) { var pt = parts[i]; ctx.globalAlpha = Math.min(1, (pt.max - pt.life) * 3); ctx.fillStyle = pt.c; ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.s, pt.s); }
+  ctx.globalAlpha = 1;
+
+}
+
+/* ---------- loop: fixed 120Hz steps on rAF, paused while the tab is hidden ---------- */
+var lastT = 0, acc = 0, DT = 1 / 120;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if (paused) return;
+  var t = ts / 1000, dt = lastT ? Math.min(.1, t - lastT) : DT; lastT = t; now = t;
+  if (root.clientWidth !== W || Math.abs(window.innerHeight - H) > 1) { var pr = TOTAL ? dist / TOTAL : 0; measure(); dist = pr * TOTAL; nextSpawn = Math.max(nextSpawn, dist + W * .6); }
+  acc += dt; var n = 0;
+  while (acc >= DT && n < 14) { update(DT); acc -= DT; n++; }
+  if (n >= 14) acc = 0;
+  render();
+}
+
+/* a tiny read-only window into the game, for automated play-testing */
+window.__cw = function(){ return {state: state, dist: dist, total: TOTAL, month: month, y: y, onGround: onGround, speed: speed, fast: fast, u: U, sc: sc, bugs: obstacles.length}; };
+
+measure(); reset(0); setMonth(0); now = 0; render();
+if (RM) {
+  /* the calm version: a still of the start scene, and the good part straight away */
+  now = 1; render();
+  finish('skip');
+  window.addEventListener('resize', function(){ if (state !== 'run') { measure(); render(); } });
+  retryBtn.addEventListener('click', function(){ if (!lastT) requestAnimationFrame(frame); });
+  $('#go').addEventListener('click', function(){ if (!lastT) requestAnimationFrame(frame); });
+} else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

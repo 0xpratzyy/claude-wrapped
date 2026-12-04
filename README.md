@@ -1,0 +1,99 @@
+# Claude Wrapped
+
+Your year with Claude Code, wrapped. A Spotify-Wrapped-style story built from the Claude Code logs already on your machine: hours together, streaks, your peak hour, top projects, how many Claudes you ran at once, your own words and catchphrase, and the personality Claude thinks you have.
+
+It runs locally. Nothing is uploaded: one Python script reads `~/.claude/projects`, and the story is a single offline HTML file.
+
+**[Try the demo →](https://claudewrapped.xyz/demo.html)** · **[claudewrapped.xyz](https://claudewrapped.xyz)**
+
+![Claude Wrapped](site/og.png)
+
+## Install
+
+```bash
+curl -fsSL https://claudewrapped.xyz/install.sh | sh
+```
+
+Then open Claude Code and type:
+
+```
+/wrapped
+```
+
+Claude asks what plan you're on (for the "worth at API prices" card), reads your logs, builds the story and opens it. It takes about 30 seconds for a few thousand sessions.
+
+The installer only downloads the skill and puts it in `~/.claude/skills/wrapped`. [Read it first](site/install.sh) if you like; it's short.
+
+### Install from this repo instead
+
+```bash
+git clone https://github.com/0xpratzyy/claude-wrapped.git
+mkdir -p ~/.claude/skills/wrapped
+cp -R claude-wrapped/SKILL.md claude-wrapped/scripts claude-wrapped/template ~/.claude/skills/wrapped/
+```
+
+### Run it without Claude Code
+
+You need Python 3.8 or newer and nothing else.
+
+```bash
+python3 scripts/extract.py --year 2026 --plan-usd 200 --plan-name Max --out wrapped.json
+python3 scripts/build.py wrapped.json claude-wrapped-2026.html
+open claude-wrapped-2026.html
+```
+
+| Option | What it does |
+|---|---|
+| `--year` | Year to wrap. Defaults to this year. |
+| `--plan-usd` | What you pay per month: `20` (Pro), `100` (Max 5x), `200` (Max 20x). Use `0` on pay-as-you-go to hide the value card. |
+| `--plan-name` | Shown next to the price, e.g. `Pro` or `Max`. |
+| `--root` | Where your logs live. Defaults to `~/.claude/projects`. |
+| `--out` | Where to write the stats JSON. |
+
+## What's in the story
+
+Tap through 14 cards: the year opener, hours together (you and Clawd, hugging), how much more you used Claude than at the start, what your tokens would cost at API prices, tokens read and written, your streak and heatmap, your clock, top projects, your longest sitting, the most Claudes you ran at once, your favourite model, the words only you use and your catchphrase, your Claude personality, and a share poster.
+
+Every card can be saved as an image or a short video. The last card makes a poster in four sizes (Story, Portrait, Square, Wide) and five styles, with a background colour picker and switches to hide project names and dollar amounts.
+
+## Privacy
+
+- The extractor reads only files on your machine and writes one JSON file. It makes no network calls.
+- The story page is fully offline: no fonts, scripts or analytics are loaded from anywhere.
+- The story cards show real prompt text (your first and latest prompt, the one that started your longest sitting). Share images show only numbers, your top project name, your favourite model and your personality. Use the switches on the last card to hide project names or dollar amounts before posting.
+- Sessions in temp folders (SDK and subprocess runs) are skipped, so background jobs don't inflate your numbers.
+
+## How the numbers are worked out
+
+- **Hours together** counts sittings built from your own prompts, so background agents and loops don't count as you. **Claude hours** adds up Claude's working time across parallel sessions.
+- **Worth at API prices** is what your tokens would cost at Anthropic's list prices (the `PRICES` table in `scripts/extract.py`), with cache writes at the 5-minute rate. It's an equivalent, not a bill.
+- **Projects** are named after the git repo a session ran in, or else the first real folder under your home folder, so `~/work/app/frontend` and `~/work/app/backend` both count as `app`.
+- **Your words** are words you used in at least five prompts that aren't in the system dictionary (slang, other languages, your own shorthand). Your **catchphrase** is the phrase you typed in the most short prompts.
+
+## Repo layout
+
+```
+SKILL.md              the /wrapped skill Claude Code runs
+scripts/extract.py    reads ~/.claude/projects, writes the stats JSON
+scripts/build.py      puts the stats into the story template
+template/index.html   the story: one self-contained HTML file
+site/                 claudewrapped.xyz: the landing page, demo story, installer
+tools/build_demo.py   builds site/demo.html from site/demo-data.json (fictional data)
+dist/                 the packaged skill the installer downloads
+```
+
+## Contributing
+
+Issues and pull requests are welcome. A few ground rules:
+
+- The story template must stay offline. No network requests, CDNs or analytics in `template/index.html`.
+- Never commit real output (`claude-wrapped-*.html`, `wrapped.json`). They contain your prompts. `.gitignore` already skips them.
+- Demo data in `site/demo-data.json` is made up. Keep it that way.
+
+To see your changes, rebuild the demo with `python3 tools/build_demo.py` and open `site/demo.html`, or run the two commands under "Run it without Claude Code" on your own logs.
+
+## License
+
+[MIT](LICENSE).
+
+Fan-made. Not affiliated with or endorsed by Anthropic. Claude, Claude Code and Clawd belong to Anthropic.

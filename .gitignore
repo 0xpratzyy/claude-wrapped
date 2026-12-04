@@ -1,0 +1,6 @@
+# Personal output: built from real logs, never commit
+claude-wrapped-*.html
+!site/demo.html
+wrapped.json
+.DS_Store
+.wrangler/
