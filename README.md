@@ -5,7 +5,7 @@ Your year with Claude, wrapped. A Spotify-Wrapped-style story you tap through, w
 - **Claude Code:** built from the logs already on your machine: hours together, streaks, your peak hour, top projects, how many Claudes you ran at once, your own words and catchphrase, and the personality Claude thinks you have.
 - **claude.ai** (web, desktop and the mobile app): built from your past chats and what Claude remembers about you: chats, streaks, your peak hour, what you talked about most, what Claude remembers, and your personality.
 
-Either way nothing is uploaded anywhere new. The story is a single offline HTML file.
+Either way nothing is uploaded anywhere new.
 
 **[Claude Code demo →](https://claudewrapped.xyz/demo.html)** · **[claude.ai demo →](https://claudewrapped.xyz/demo-claudeai.html)** · **[claudewrapped.xyz](https://claudewrapped.xyz)**
 
@@ -37,11 +37,21 @@ cp -R claude-wrapped/SKILL.md claude-wrapped/scripts claude-wrapped/template ~/.
 
 ## Use it in claude.ai (web, desktop, mobile)
 
-1. Download [claude-wrapped-skill.zip](https://claudewrapped.xyz/claude-wrapped-skill.zip).
-2. In claude.ai, open Settings → Capabilities, make sure code execution and chat search are on, and upload the zip under Skills. Do this once on the web or desktop app; after that it works in the mobile app too.
-3. In any chat, say **make my Claude Wrapped**.
+Nothing to install. In Settings → Capabilities, make sure **code execution** and **search and reference past chats** are on. Then paste this into any chat:
 
-Claude reads back through your chats with its chat-history tools, adds a few lines from its memory of you, and runs the same scripts in its sandbox. You get the story as a file: open it, tap through, and save a poster from the last card. claude.ai doesn't keep per-message times you can export, so this version counts chats instead of hours, and skips tokens, cost, models and tools.
+```
+Make my Claude Wrapped for 2026. Follow the instructions at https://claudewrapped.xyz/claude.md, using my past chats and what you remember about me.
+```
+
+Claude reads back through your chats with its chat-history tools, adds a few lines from its memory of you, and runs a short script ([link.py](scripts/link.py)) in its sandbox. It replies with a link that opens your story at claudewrapped.xyz/play: tap through, and save a poster from the last card.
+
+Your numbers travel after the `#` in that link, and browsers never send that part to a server, so the site never sees them. The link carries counts per day and hour, topic names, a few memory lines and your personality: no chat text and no titles. Anyone with the link can open your story, so share the posters, not the link.
+
+claude.ai doesn't keep per-message times, so this version counts chats instead of hours, and skips tokens, cost, models and tools.
+
+### Or install it as a skill
+
+If you'd rather get the story as a file: download [claude-wrapped-skill.zip](https://claudewrapped.xyz/claude-wrapped-skill.zip), upload it under Skills in Settings → Capabilities (once, on the web or desktop app), then say **make my Claude Wrapped** in any chat.
 
 ### Run it without Claude Code
 
@@ -69,7 +79,7 @@ Every card can be saved as an image or a short video. The last card makes a post
 
 ## Privacy
 
-In claude.ai, everything happens inside your own account: Claude reads your chat list and memory there and builds the file in its sandbox. The story shows the topics, memory lines and personality Claude wrote, so look them over before you post a poster.
+In claude.ai, Claude reads your chat list and memory inside your own account and packs only the numbers into the link, after the `#`, which never reaches a server. The /play page loads no analytics. The story shows the topics, memory lines and personality Claude wrote, so look them over before you post a poster.
 
 - The extractor reads only files on your machine and writes one JSON file. It makes no network calls.
 - The story page is fully offline: no fonts, scripts or analytics are loaded from anywhere.
@@ -89,10 +99,12 @@ In claude.ai, everything happens inside your own account: Claude reads your chat
 SKILL.md              the /wrapped skill Claude Code runs
 scripts/extract.py    reads ~/.claude/projects, writes the stats JSON
 scripts/chats.py      turns a claude.ai chat list into the same stats JSON
+scripts/link.py       packs a claude.ai chat list into a claudewrapped.xyz/play link
 scripts/build.py      puts the stats into the story template
 template/index.html   the story: one self-contained HTML file
 site/                 claudewrapped.xyz: the landing page, demo story, installer
-tools/build_demo.py   builds site/demo.html and site/demo-claudeai.html (fictional data)
+tools/build_demo.py   builds the demos (fictional data), site/play.html and site/claude.md
+tools/claude.md.in    the instructions Claude in claude.ai follows (becomes site/claude.md)
 tools/package.py      builds the Claude Code tarball and the claude.ai zip into dist/ and site/
 dist/                 the packaged skill the installer downloads
 ```

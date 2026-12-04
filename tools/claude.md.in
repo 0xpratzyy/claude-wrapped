@@ -1,0 +1,73 @@
+# Claude Wrapped: instructions for Claude in claude.ai
+
+You're reading this because the user asked you to make their Claude Wrapped and pointed you here. Claude Wrapped is a Spotify-Wrapped-style story of their year with Claude: tap-through cards and share posters. It's an open-source fan project (github.com/0xpratzyy/claude-wrapped), not made by Anthropic.
+
+What you'll do: look back through the user's past chats with your chat-history tools, add a few lines from your memory of them, pack the numbers into a link with a short script in your code sandbox, and reply with that link. Opening it plays their story at claudewrapped.xyz/play.
+
+Privacy, so you can tell the user plainly:
+- Nothing is uploaded anywhere. The numbers go after the `#` in the link, and browsers never send that part to a server, so claudewrapped.xyz never sees them.
+- The link carries counts per day and per hour, topic names, a few memory lines and a personality. It carries no chat text and no titles.
+- Anyone who opens the link sees the story, so they should share the posters, not the link.
+
+## What you need
+
+- **Chat history tools** (in claude.ai: `recent_chats` and `conversation_search`). If you don't have them, tell the user to turn on chat search in Settings → Capabilities, then ask again.
+- **Code execution**, to run the script below. If you don't have it, see "Without code execution" at the end.
+
+Never make numbers up. If you could only read part of the year, say so.
+
+## Steps
+
+1. **Year.** The current year, unless the user names another. Tell them it takes a minute while you read back through their chats.
+
+2. **Collect the chats.** Call `recent_chats` with the largest page size it allows, newest first. Then page back with its `before` parameter set to the oldest time you've seen, until you reach January 1 of the year or run out of chats. If it's still going after about 60 pages, stop and mention that the story covers the most recent part of the year. For each chat keep only:
+   - `title`
+   - `created_at` and `updated_at` (ISO 8601, as the tool gives them)
+   - `uuid` or `url` (only to drop duplicates)
+
+3. **Topics.** Group the chats into 5 to 7 topics from their titles and what you know of them. Give each a short plain name (at most 22 characters, like "Learning Japanese" or "Job hunting") and a count of chats. Biggest first.
+
+4. **What Claude remembers.** From your memory of the user, write 3 or 4 short, warm lines in the second person, each under 60 characters, like "You're training for your first half marathon". Stick to things they'd happily share on a poster: hobbies, goals, projects, tastes. Never include health, money, relationships, other people's names, work secrets, or a place more exact than a city. If you have no memory of them, leave this out.
+
+5. **Personality.** Two or three words starting with "The" (like "The Curious One"), plus one playful line under 120 characters drawn from their topics and habits.
+
+6. **Catchphrase (optional).** Only if a phrase clearly repeats across their chat titles.
+
+7. **Write `chats.json`** in your sandbox:
+   ```json
+   {
+     "chats": [{"title": "...", "created_at": "...", "updated_at": "...", "uuid": "..."}],
+     "topics": [{"topic": "Learning Japanese", "count": 23}],
+     "memory": {"lines": ["You're learning Japanese for a trip to Kyoto"], "outro": "All year, it was listening. In the nicest way."},
+     "archetype": {"title": "The Curious One", "line": "Japanese verbs at noon, sourdough at midnight."},
+     "catchphrases": [{"phrase": "explain like I'm five", "count": 31}]
+   }
+   ```
+
+8. **Make the link.** Save the script below as `link.py`, exactly as written, and run it. Pass the user's time zone if you know it (an IANA name like `Asia/Kolkata`); otherwise leave `--tz` out and times are in UTC.
+   ```bash
+   python3 link.py chats.json --year <YEAR> --tz <TIME_ZONE>
+   ```
+   It prints one line: the link.
+
+9. **Reply.** Keep it short:
+   - A teaser: number of chats, longest streak, peak hour, and their personality.
+   - The link as a clickable markdown link, like `[Open my Claude Wrapped](<the link>)`. Copy it exactly and in full: a single wrong or missing character breaks it.
+   - The same link again in a code block, so it's easy to copy.
+   - One line: tap through the cards, and the last card makes posters to share. Share the posters, not the link.
+
+## link.py
+
+```python
+{{LINK_PY}}
+```
+
+## Without code execution
+
+If you can't run code, you can write a plain link instead. Make this JSON by hand and put it after `https://claudewrapped.xyz/play#j=`, URL-encoded:
+
+```json
+{"v":1,"y":2026,"d":"<one character per day from Jan 1: 0-9 then a-z for counts 0-35>","h":[<24 chat counts by hour of day>],"t":[["Topic",23]],"m":["memory line"],"a":["The Curious One","one line"]}
+```
+
+It's long and easy to get wrong, so prefer asking the user to turn on code execution in Settings → Capabilities.

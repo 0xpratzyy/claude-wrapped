@@ -2684,11 +2684,50 @@ window.addEventListener('resize', function(){ carLayout(); sizeFx(); sizeWorld()
 
 /* ---------- boot ---------- */
 function usable(d){ return d && typeof d === 'object' && (d.totals || d.daily || d.projects); }
-function emptyState(){
+/* claude.ai link: the stats ride in the URL after #w=, which the browser never sends to a server.
+   Packed as raw-deflated JSON in base64url; one character per day of the year. */
+function decodeLink(b64){
+  return Promise.resolve().then(function(){
+    var s = b64.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (typeof DecompressionStream === 'undefined') throw new Error('old browser');
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }).then(JSON.parse);
+}
+function fromLink(c){
+  var y = N(c.y) || new Date().getFullYear(), s = String(c.d || ''), counts = [], i = 0;
+  while (i < s.length) { if (s[i] === '~') { counts.push(parseInt(s.substr(i + 1, 2), 36) || 0); i += 3; } else { counts.push(parseInt(s[i], 36) || 0); i++; } }
+  var daily = {}, months = [0,0,0,0,0,0,0,0,0,0,0,0], weekdays = [0,0,0,0,0,0,0], chats = 0, active = 0, best = 0, run = 0, bestEnd = null, bd = null, bdn = 0;
+  for (var k = 0; k < counts.length; k++) {
+    var dt = new Date(Date.UTC(y, 0, 1 + k)); if (dt.getUTCFullYear() !== y) break;
+    var v = counts[k], key = dt.toISOString().slice(0, 10);
+    if (v > 0) {
+      daily[key] = v; chats += v; active++; months[dt.getUTCMonth()] += v; weekdays[(dt.getUTCDay() + 6) % 7] += v;
+      run++; if (run > best) { best = run; bestEnd = key; } if (v > bdn) { bdn = v; bd = key; }
+    } else run = 0;
+  }
+  var h = (c.h || []).slice(0, 24).map(N); while (h.length < 24) h.push(0);
+  var ht = h.reduce(function(a2, b2){ return a2 + b2; }, 0) || 1, pk = h.indexOf(Math.max.apply(null, h));
+  var night = [22, 23, 0, 1, 2, 3, 4].reduce(function(a2, q){ return a2 + h[q]; }, 0) / ht, dawn = [5, 6, 7, 8].reduce(function(a2, q){ return a2 + h[q]; }, 0) / ht;
+  var a = c.a && c.a[0] ? {key:'custom', title:String(c.a[0]).slice(0, 40), line:String(c.a[1] || '').slice(0, 140)} :
+    night >= .3 ? {key:'night', title:'The Night Owl', line:'Your best ideas show up after dark, and Claude kept the lights on.'} :
+    dawn >= .2 ? {key:'dawn', title:'The Early Riser', line:'You were talking to Claude before most people found their coffee.'} :
+    {key:'custom', title:'The Regular', line:'Rain or shine, you and Claude had a standing date.'};
+  function pairs(list, name){ return (list || []).filter(function(q){ return q && q[0]; }).map(function(q){ var o = {count:N(q[1])}; o[name] = String(q[0]).slice(0, 60); return o; }); }
+  return {source:'claude.ai', year:y, generated_at:c.g || null,
+    totals:{chats:chats, active_days:active, longest_streak_days:best, streak_end:bestEnd},
+    hours:h, peak_hour:pk, peak_hour_label:hourLabel(pk), weekdays:weekdays, months:months, daily:daily,
+    busiest_day:bd ? {date:bd, hours:bdn} : null, night_share:Math.round(night * 1000) / 1000, archetype:a,
+    topics:pairs(c.t, 'topic').slice(0, 7), memory:{lines:(c.m || []).map(String).slice(0, 4), outro:String(c.o || '')},
+    catchphrases:pairs(c.p, 'phrase').slice(0, 3)};
+}
+function emptyState(broken){
   stage.dataset.theme = 'paper';
   deck.innerHTML = '<section class="card t-paper on"><div style="width:30cqw;height:30cqw;color:var(--clay);margin-left:-3cqw">' + sparkSVG(true, 100) + '</div><div class="sp"></div>' +
-    '<div class="label a">Claude Wrapped</div><div class="serif mt2 a" style="--d:150ms;font-size:13cqw;line-height:1">Nothing to wrap yet.</div>' +
-    '<p class="aside mt3 a" style="--d:300ms">This page needs your usage data. Run the build script with your <span class="num" style="font-style:normal;font-size:.85em">wrapped.json</span> and open the file it writes.</p>' +
+    '<div class="label a">Claude Wrapped</div><div class="serif mt2 a" style="--d:150ms;font-size:13cqw;line-height:1">' + (broken ? 'This link got cut off.' : 'Nothing to wrap yet.') + '</div>' +
+    (broken ? '<p class="aside mt3 a" style="--d:300ms">Some of your story didn’t make it into the link. Go back to your chat and ask Claude to send the link again, in full.</p>' :
+    '<p class="aside mt3 a" style="--d:300ms">This page needs your usage data. In claude.ai, ask Claude to make your Claude Wrapped. In Claude Code, type <span class="num" style="font-style:normal;font-size:.85em">/wrapped</span>.</p>') +
     '<p class="body mt3 a" style="--d:450ms">Then come back. Claude will have the confetti ready.</p></section>';
 }
 function skeleton(){
@@ -2697,7 +2736,13 @@ function skeleton(){
 }
 sizeFx(); sizeWorld();
 requestAnimationFrame(frame);
+var LINK = /^#([wj])=(.+)$/.exec(location.hash);
 if (usable(window.WRAPPED)) mount(window.WRAPPED);
+else if (LINK) {
+  skeleton();
+  (LINK[1] === 'w' ? decodeLink(LINK[2]) : Promise.resolve().then(function(){ return JSON.parse(decodeURIComponent(LINK[2])); }))
+    .then(function(c){ mount(fromLink(c)); }).catch(function(){ emptyState(true); });
+}
 else if (window.WRAPPED == null && /^https?:$/.test(location.protocol)) {
   skeleton();
   fetch('wrapped.json').then(function(r){ if (!r.ok) throw 0; return r.json(); })

@@ -1,0 +1,172 @@
+# Claude Wrapped: instructions for Claude in claude.ai
+
+You're reading this because the user asked you to make their Claude Wrapped and pointed you here. Claude Wrapped is a Spotify-Wrapped-style story of their year with Claude: tap-through cards and share posters. It's an open-source fan project (github.com/0xpratzyy/claude-wrapped), not made by Anthropic.
+
+What you'll do: look back through the user's past chats with your chat-history tools, add a few lines from your memory of them, pack the numbers into a link with a short script in your code sandbox, and reply with that link. Opening it plays their story at claudewrapped.xyz/play.
+
+Privacy, so you can tell the user plainly:
+- Nothing is uploaded anywhere. The numbers go after the `#` in the link, and browsers never send that part to a server, so claudewrapped.xyz never sees them.
+- The link carries counts per day and per hour, topic names, a few memory lines and a personality. It carries no chat text and no titles.
+- Anyone who opens the link sees the story, so they should share the posters, not the link.
+
+## What you need
+
+- **Chat history tools** (in claude.ai: `recent_chats` and `conversation_search`). If you don't have them, tell the user to turn on chat search in Settings → Capabilities, then ask again.
+- **Code execution**, to run the script below. If you don't have it, see "Without code execution" at the end.
+
+Never make numbers up. If you could only read part of the year, say so.
+
+## Steps
+
+1. **Year.** The current year, unless the user names another. Tell them it takes a minute while you read back through their chats.
+
+2. **Collect the chats.** Call `recent_chats` with the largest page size it allows, newest first. Then page back with its `before` parameter set to the oldest time you've seen, until you reach January 1 of the year or run out of chats. If it's still going after about 60 pages, stop and mention that the story covers the most recent part of the year. For each chat keep only:
+   - `title`
+   - `created_at` and `updated_at` (ISO 8601, as the tool gives them)
+   - `uuid` or `url` (only to drop duplicates)
+
+3. **Topics.** Group the chats into 5 to 7 topics from their titles and what you know of them. Give each a short plain name (at most 22 characters, like "Learning Japanese" or "Job hunting") and a count of chats. Biggest first.
+
+4. **What Claude remembers.** From your memory of the user, write 3 or 4 short, warm lines in the second person, each under 60 characters, like "You're training for your first half marathon". Stick to things they'd happily share on a poster: hobbies, goals, projects, tastes. Never include health, money, relationships, other people's names, work secrets, or a place more exact than a city. If you have no memory of them, leave this out.
+
+5. **Personality.** Two or three words starting with "The" (like "The Curious One"), plus one playful line under 120 characters drawn from their topics and habits.
+
+6. **Catchphrase (optional).** Only if a phrase clearly repeats across their chat titles.
+
+7. **Write `chats.json`** in your sandbox:
+   ```json
+   {
+     "chats": [{"title": "...", "created_at": "...", "updated_at": "...", "uuid": "..."}],
+     "topics": [{"topic": "Learning Japanese", "count": 23}],
+     "memory": {"lines": ["You're learning Japanese for a trip to Kyoto"], "outro": "All year, it was listening. In the nicest way."},
+     "archetype": {"title": "The Curious One", "line": "Japanese verbs at noon, sourdough at midnight."},
+     "catchphrases": [{"phrase": "explain like I'm five", "count": 31}]
+   }
+   ```
+
+8. **Make the link.** Save the script below as `link.py`, exactly as written, and run it. Pass the user's time zone if you know it (an IANA name like `Asia/Kolkata`); otherwise leave `--tz` out and times are in UTC.
+   ```bash
+   python3 link.py chats.json --year <YEAR> --tz <TIME_ZONE>
+   ```
+   It prints one line: the link.
+
+9. **Reply.** Keep it short:
+   - A teaser: number of chats, longest streak, peak hour, and their personality.
+   - The link as a clickable markdown link, like `[Open my Claude Wrapped](<the link>)`. Copy it exactly and in full: a single wrong or missing character breaks it.
+   - The same link again in a code block, so it's easy to copy.
+   - One line: tap through the cards, and the last card makes posters to share. Share the posters, not the link.
+
+## link.py
+
+```python
+#!/usr/bin/env python3
+"""Make a claudewrapped.xyz/play link from a list of claude.ai chats.
+
+The stats go after the # of the link, which browsers never send to a server, so the site
+never sees them. Input is the same chats.json that chats.py reads. Usage:
+  link.py chats.json --year 2026 --tz Asia/Kolkata
+"""
+import argparse, base64, datetime as dt, json, zlib
+
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    ZoneInfo = None
+
+PLAYER = "https://claudewrapped.xyz/play"
+B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def when(c, tz):
+    for k in ("created_at", "updated_at"):
+        s = c.get(k)
+        if isinstance(s, str) and s.strip():
+            try:
+                t = dt.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=dt.timezone.utc)
+            return t.astimezone(tz)
+    return None
+
+
+def day_char(v):
+    if v < 36:
+        return B36[v]
+    v = min(v, 1295)
+    return "~" + B36[v // 36] + B36[v % 36]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src")
+    ap.add_argument("--year", type=int, default=dt.date.today().year)
+    ap.add_argument("--tz", default="")
+    ap.add_argument("--player", default=PLAYER)
+    a = ap.parse_args()
+
+    raw = json.load(open(a.src, encoding="utf-8"))
+    raw = {"chats": raw} if isinstance(raw, list) else raw
+    tz = dt.timezone.utc
+    if a.tz and ZoneInfo:
+        try:
+            tz = ZoneInfo(a.tz)
+        except Exception:
+            pass
+
+    start = dt.date(a.year, 1, 1)
+    per = [0] * (dt.date(a.year + 1, 1, 1) - start).days
+    hours, seen = [0] * 24, set()
+    for c in raw.get("chats") or []:
+        if not isinstance(c, dict):
+            continue
+        t = when(c, tz)
+        if not t or t.year != a.year:
+            continue
+        key = c.get("uuid") or c.get("url") or (c.get("title"), t.isoformat())
+        if key in seen:
+            continue
+        seen.add(key)
+        per[(t.date() - start).days] += 1
+        hours[t.hour] += 1
+    if not seen:
+        raise SystemExit(f"No chats from {a.year} in {a.src}")
+
+    last = max(i for i, v in enumerate(per) if v)
+    pay = {"v": 1, "y": a.year, "g": dt.datetime.now(tz).date().isoformat(),
+           "d": "".join(day_char(v) for v in per[: last + 1]), "h": hours}
+    topics = [[str(t["topic"])[:22], int(t.get("count") or 0)] for t in raw.get("topics") or [] if isinstance(t, dict) and t.get("topic")]
+    if topics:
+        pay["t"] = topics[:7]
+    mem = raw.get("memory") if isinstance(raw.get("memory"), dict) else {}
+    lines = [str(l).strip()[:60] for l in mem.get("lines") or [] if str(l).strip()]
+    if lines:
+        pay["m"] = lines[:4]
+    if mem.get("outro"):
+        pay["o"] = str(mem["outro"])[:110]
+    arch = raw.get("archetype") if isinstance(raw.get("archetype"), dict) else {}
+    if arch.get("title"):
+        pay["a"] = [str(arch["title"])[:40], str(arch.get("line") or "")[:120]]
+    phrases = [[str(p["phrase"])[:40], int(p.get("count") or 0)] for p in raw.get("catchphrases") or [] if isinstance(p, dict) and p.get("phrase")]
+    if phrases:
+        pay["p"] = phrases[:2]
+
+    co = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = co.compress(json.dumps(pay, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) + co.flush()
+    print(a.player + "#w=" + base64.urlsafe_b64encode(packed).decode("ascii").rstrip("="))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Without code execution
+
+If you can't run code, you can write a plain link instead. Make this JSON by hand and put it after `https://claudewrapped.xyz/play#j=`, URL-encoded:
+
+```json
+{"v":1,"y":2026,"d":"<one character per day from Jan 1: 0-9 then a-z for counts 0-35>","h":[<24 chat counts by hour of day>],"t":[["Topic",23]],"m":["memory line"],"a":["The Curious One","one line"]}
+```
+
+It's long and easy to get wrong, so prefer asking the user to turn on code execution in Settings → Capabilities.
