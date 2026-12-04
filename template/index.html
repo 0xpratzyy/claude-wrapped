@@ -235,6 +235,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes tease{0%{visibility:visible;opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0;visibility:hidden}}
 .card.skip .tease,.rm .tease{display:none}
 .card.teasing > :not(.tease){opacity:0!important}
+.tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tlist li{display:grid;grid-template-columns:minmax(0,1fr) 26% 11cqw;align-items:center;gap:3cqw;padding:2.2cqw 0;border-top:1px solid var(--rule)}
+.tlist .n{font:400 5.4cqw/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlist .b i{display:block;height:1.5cqw;border-radius:1cqw;background:var(--accent-fill)}
+.tlist .c{font:400 3.6cqw var(--mono);color:var(--muted);text-align:right}
+.mem p{margin:0 0 5.5cqw;font:italic 400 7cqw/1.16 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.mem p::before{content:"\201C";color:var(--accent)}.mem p::after{content:"\201D";color:var(--accent)}
 .wdays{font:400 7.4cqw/1.04 var(--serif);letter-spacing:-.02em}
 .wdays span{display:inline-block;color:transparent;-webkit-text-stroke:.16cqw var(--fg);opacity:.55;margin-right:.18em}
 .wdays span.hot{color:var(--accent);-webkit-text-stroke:0;opacity:1}
@@ -417,7 +424,18 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function N(v){ v = Number(v); return isFinite(v) ? v : 0; }
 function int(n){ return Math.round(N(n)).toLocaleString('en-US'); }
 function d1(n){ n = N(n); return (Math.round(n*10)/10).toLocaleString('en-US', {maximumFractionDigits:1}); }
-function hrs(n){ n = N(n); return n >= 100 ? int(n) : d1(n); }
+/* where the data came from: Claude Code logs, or claude.ai chats (no hours there, so chats stand in) */
+var CHAT = false, U = {lab:'Hours together', low:'hours together', word:'hours', h:' h', brand:'Claude Code Wrapped', src:'Claude Code'};
+function setSource(d){
+  CHAT = !!(d && d.source === 'claude.ai');
+  if (!CHAT) return;
+  U = {lab:'Chats together', low:'chats together', word:'chats', h:' chats', brand:'Claude Wrapped', src:'Claude'};
+  var T = d.totals || (d.totals = {});
+  if (!N(T.hours_together)) T.hours_together = N(T.chats);
+  T.claude_hours = 0;
+}
+function hrs(n){ n = N(n); return CHAT || n >= 100 ? int(n) : d1(n); }
+function uh(v){ return CHAT ? plural(v, 'chat') : hrs(v) + ' h'; }
 function usd(n){ return '$' + int(n); }
 function compact(n){
   n = N(n);
@@ -1190,10 +1208,10 @@ function build(d){
     '<canvas class="splash" aria-hidden="true"></canvas>' +
     '<div class="open-spark"><div class="spin" style="width:100%;height:100%">' + sparkSVG(true, 150) + '</div></div>' +
     '<div class="sp"></div>' +
-    '<div class="label a"' + D(900) + '>Claude Code · ' + esc(range) + '</div>' +
+    '<div class="label a"' + D(900) + '>' + U.src + ' · ' + esc(range) + '</div>' +
     (dotYear ? '<h1 class="hero open-year dot mt1" aria-label="' + year + '"><canvas class="dotyear" width="944" height="304"></canvas></h1>' : '<h1 class="hero open-year mt1 a fade"' + D(650) + '>' + odo(String(year), 700, 1300) + '</h1>') +
     '<div class="serif it open-word">' + ltrs('wrapped.', 1500, 70) + '</div>' +
-    '<p class="aside mt3 a"' + D(2300) + '>' + (N(T.prompts) ? 'One year, <b class="num">' + int(T.prompts) + '</b> prompts, and a frankly unreasonable number of tokens. ' : 'A year of you and Claude, in numbers. ') + 'Shall we?' + '</p>' +
+    '<p class="aside mt3 a"' + D(2300) + '>' + (N(T.prompts) ? 'One year, <b class="num">' + int(T.prompts) + '</b> prompts, and a frankly unreasonable number of tokens. ' : (CHAT && N(T.chats) ? 'One year, <b class="num">' + int(T.chats) + '</b> chats, and one very patient Claude. ' : 'A year of you and Claude, in numbers. ')) + 'Shall we?' + '</p>' +
     '<div class="hint mt3 a fade"' + D(3000) + '>Tap to begin · hold to pause</div>').replace(/--d:(\d+)ms/g, '--d:calc(var(--o, 0ms) + $1ms)'),
     tick:function(el, t){
       var skipped = el.classList.contains('skip');
@@ -1217,13 +1235,13 @@ function build(d){
     cards.push({id:'hours', theme:'black', tease:'You said “just one quick question.”', viz:hv, html:
       ''+
       '<div class="hrow mt1"><div class="hero" style="font-size:' + fit(hs.length, 31) + ';margin-left:-.04em"><span class="dw">' + odo(hs, 250, 1500) + '</span></div>' +
-        '<div class="serif">' + ltrs('hours', 1300, 40) + '<br>' + ltrs('together', 1500, 40) + '</div></div>' +
-      '<canvas class="viz mt3" role="img" aria-label="' + hs + ' hours together: you and Clawd walk in and hug"></canvas>' +
-      '<div class="hleg mt2"><span class="a fade"' + D(600) + '><i></i>You<b>' + hs + '</b></span>' +
+        '<div class="serif">' + ltrs(U.word, 1300, 40) + '<br>' + ltrs('together', 1500, 40) + '</div></div>' +
+      '<canvas class="viz mt3" role="img" aria-label="' + hs + ' ' + U.low + ': you and Clawd walk in and hug"></canvas>' +
+      (CHAT ? '<div>' : '<div class="hleg mt2"><span class="a fade"' + D(600) + '><i></i>You<b>' + hs + '</b></span>') +
         (ch > 0 ? '<span class="a fade"' + D(2900) + '><i class="c"></i>Claude<b>' + cnt(ch, 'hrs', 2900) + '</b></span>' : '') +
         (x ? '<span class="hero x a slam"' + D(4300) + '>' + d1(x) + '×</span>' : '') + '</div>' +
-      '<p class="aside mt2 a" style="font-size:4cqw;--d:4800ms">' + (days >= 14 ? '<b class="num">' + d1(days) + '</b> full days together. Longer than most situationships, and Claude never once asked “what are we?”' : days >= 2 ? '<b class="num">' + d1(days) + '</b> full days together.' + (x ? ' Claude put in <b class="num">' + d1(x) + '×</b> your hours. Your gf/bf could never.' : ' Your gf/bf has questions.') : 'Short and sweet, like a first date that went fine.') + '</p>' +
-      (metaBits.length ? '<div class="label mt2 a fade num" style="letter-spacing:.08em;--d:5200ms">' + metaBits.join(' · ') + '</div>' : ''),
+      '<p class="aside mt2 a" style="font-size:4cqw;--d:4800ms">' + (CHAT ? (N(T.active_days) ? '<b class="num">' + int(T.active_days) + '</b> days you showed up. Claude never once left you on read.' : 'Claude never once left you on read.') : days >= 14 ? '<b class="num">' + d1(days) + '</b> full days together. Longer than most situationships, and Claude never once asked “what are we?”' : days >= 2 ? '<b class="num">' + d1(days) + '</b> full days together.' + (x ? ' Claude put in <b class="num">' + d1(x) + '×</b> your hours. Your gf/bf could never.' : ' Your gf/bf has questions.') : 'Short and sweet, like a first date that went fine.') + '</p>' +
+      (metaBits.length && !CHAT ? '<div class="label mt2 a fade num" style="letter-spacing:.08em;--d:5200ms">' + metaBits.join(' · ') + '</div>' : ''),
       cues: x ? [[4350, function(){ sfx.thud(); }]] : []});
   })();
 
@@ -1251,7 +1269,7 @@ function build(d){
       '<div class="serif" style="font-size:8cqw;line-height:1.05">' + ltrs('more Claude in ' + MONTHS[pk2] + ' than in ' + MONTHS[f0] + '.', 1300, 22) + '</div>' +
       '<div class="sp"></div>' +
       '<div class="mbars" style="grid-template-columns:repeat(' + span.length + ',1fr)">' + span.map(function(v, k){ var m = f0 + k; return '<div class="' + (m === pk2 ? 'hot' : m === f0 ? 'lo' : '') + '"><i class="a gy" style="--d:' + (2000 + k * 110) + 'ms;height:' + Math.max(3, v / smx * 100).toFixed(0) + '%"></i><span>' + MONTHS[m].slice(0, 3) + '</span></div>'; }).join('') + '</div>' +
-      '<p class="aside mt2 a"' + D(3400) + '>From <b class="num">' + hrs(mo[f0]) + ' h</b> a month to <b class="num">' + hrs(mo[pk2]) + ' h</b>. You didn’t ease in. You dove.</p>'});
+      '<p class="aside mt2 a"' + D(3400) + '>From <b class="num">' + uh(mo[f0]) + '</b> a month to <b class="num">' + uh(mo[pk2]) + '</b>. You didn’t ease in. You dove.</p>'});
   })();
 
   /* 2 money */
@@ -1342,8 +1360,8 @@ function build(d){
         '<div style="padding-bottom:2.4cqw"><div class="serif" style="font-size:7.4cqw;line-height:1.05">' + ltrs('days in a row', 2700, 40) + '</div><p class="aside mt1 a" style="--d:3200ms;font-size:3.8cqw">' + esc(sText) + '</p></div></div>'
       : '') +
       '<div class="mt2">' +
-      (months[bm] > 0 ? '<div class="row a"' + D(3500) + '><span class="k">Loudest month</span><span class="v">' + MONTHS[bm] + ' <small>' + hrs(months[bm]) + ' h</small></span></div>' : '') +
-      (bdp ? '<div class="row a"' + D(3650) + '><span class="k">Biggest day</span><span class="v">' + fDay(bdp) + ' <small>' + d1(bd.hours) + ' h' + (N(bd.prompts) ? ' · ' + int(bd.prompts) + ' prompts' : '') + '</small></span></div>' : '') +
+      (months[bm] > 0 ? '<div class="row a"' + D(3500) + '><span class="k">Loudest month</span><span class="v">' + MONTHS[bm] + ' <small>' + uh(months[bm]) + '</small></span></div>' : '') +
+      (bdp ? '<div class="row a"' + D(3650) + '><span class="k">Biggest day</span><span class="v">' + fDay(bdp) + ' <small>' + (CHAT ? plural(bd.hours, 'chat') : d1(bd.hours) + ' h') + (N(bd.prompts) ? ' · ' + int(bd.prompts) + ' prompts' : '') + '</small></span></div>' : '') +
       (N(T.active_days) ? '<div class="row a"' + D(3800) + '><span class="k">Days you showed up</span><span class="v">' + int(T.active_days) + '</span></div>' : '') +
       '</div>' +
       (bdp ? '<p class="aside mt1 a"' + D(4200) + '>' + fDay(bdp) + '. ' + 'What a day that was.' + '</p>' : '')});
@@ -1371,7 +1389,7 @@ function build(d){
       (wk && wmx > 0 ?
         '<div class="week">' + wk.map(function(v, i){ return '<div' + (i === wi ? ' class="hot"' : '') + '><i class="a gy" style="--d:' + (1500 + i*60) + 'ms;height:' + Math.max(4, v / wmx * 100).toFixed(0) + '%"></i></div>'; }).join('') + '</div>' +
         '<div class="week" style="height:auto;margin-top:1.2cqw">' + DAYS.map(function(n, i){ return '<div' + (i === wi ? ' class="hot"' : '') + '><span>' + n.charAt(0) + '</span></div>'; }).join('') + '</div>' +
-        '<p class="body mt1 a"' + D(2100) + '>' + DAYS[wi] + 's carried the week: <b class="num">' + hrs(wmx) + ' h</b>.</p>'
+        '<p class="body mt1 a"' + D(2100) + '>' + DAYS[wi] + 's carried the week: <b class="num">' + uh(wmx) + '</b>.</p>'
       : '')});
   })();
 
@@ -1474,6 +1492,27 @@ function build(d){
       (N(T.prompts) && !phrase ? '<div class="row a"' + D(2920) + '><span class="k">Prompts sent</span><span class="v">' + int(T.prompts) + '</span></div>' : '')});
   })();
 
+  /* 10b claude.ai: what you talked about */
+  var topics = (d.topics || []).filter(function(t){ return t && t.topic; }).slice(0, 7);
+  if (topics.length >= 3) (function(){
+    var tmx = Math.max.apply(null, topics.map(function(t){ return N(t.count); })) || 1, top = topics[0], tt = String(top.topic);
+    cards.push({id:'topics', theme:'ink', tease:'You talked to Claude about everything…', html:
+      '<div class="label mt1 a"' + D(200) + '>Your number one topic</div>' +
+      '<div class="serif mt1" style="font-size:' + fit(tt.length, 15, .5) + ';line-height:1.02;text-wrap:balance">' + ltrs(tt, 400, 40) + '</div>' +
+      (N(top.count) ? '<p class="aside mt2 a"' + D(1300) + '><b class="num">' + int(top.count) + '</b> chats about it. Claude never got bored.</p>' : '') +
+      '<div class="sp"></div>' +
+      '<ul class="tlist">' + topics.slice(1).map(function(t, i){ return '<li class="a" style="--d:' + (1700 + i*140) + 'ms"><span class="n">' + esc(t.topic) + '</span><span class="b"><i class="a gx" style="--d:' + (1900 + i*140) + 'ms;width:' + Math.max(4, N(t.count) / tmx * 100).toFixed(0) + '%"></i></span><span class="c num">' + (N(t.count) ? int(t.count) : '') + '</span></li>'; }).join('') + '</ul>'});
+  })();
+
+  /* 10c claude.ai: what Claude remembers about you */
+  var mem = ((d.memory || {}).lines || []).filter(function(l){ return l && String(l).trim(); }).slice(0, 4);
+  if (mem.length) cards.push({id:'memory', theme:'paper', dur:9500, tease:'Claude was paying attention…', html:
+    '<div class="label mt1 a"' + D(200) + '>What Claude remembers about you</div>' +
+    '<div class="sp"></div>' +
+    '<div class="mem">' + mem.map(function(l, i){ return '<p class="a" style="--d:' + (600 + i*900) + 'ms">' + esc(trunc(String(l), 90)) + '</p>'; }).join('') + '</div>' +
+    '<div class="sp"></div>' +
+    '<p class="aside a"' + D(800 + mem.length*900) + '>' + esc(trunc(String((d.memory || {}).outro || 'All year, it was listening. In the nicest way.'), 110)) + '</p>'});
+
   /* 11 archetype */
   if (arch.title) (function(){
     var NAMES = {night:'Night Owl', dawn:'Early Bird'};
@@ -1502,9 +1541,9 @@ function build(d){
     '<div class="pwrap a pop" style="--d:150ms"><div class="pcar" id="pcar" data-noadvance tabindex="0" role="group" aria-roledescription="carousel" aria-label="Poster styles, swipe to change">' + Object.keys(STYLES).map(function(k){ return '<div class="pslide" data-style="' + k + '"><canvas class="poster" width="1080" height="1920" role="img" aria-label="Summary poster, ' + STYLES[k].label + ' style"></canvas></div>'; }).join('') + '</div></div>' +
     '<div class="pnav a fade" data-noadvance' + D(550) + '><button class="parrow" id="pprev" aria-label="Previous poster style">\u2039</button><div class="pdots" id="pdots">' + Object.keys(STYLES).map(function(k){ return '<button data-style="' + k + '" aria-label="' + STYLES[k].label + ' style" aria-current="' + (k === posterStyle) + '">' + STYLES[k].label + '</button>'; }).join('') + '</div><button class="parrow" id="pnext" aria-label="Next poster style">\u203A</button>' +
       '<div class="pbg" id="pbg" role="group" aria-label="Poster background">' + Object.keys(BGS).map(function(k){ return '<button data-bg="' + k + '" style="background:' + BGS[k].bg + '" aria-label="' + BGS[k].label + ' background" aria-pressed="' + (k === bgKey(posterStyle)) + '"></button>'; }).join('') + '</div></div>' +
-    '<div class="privacy a fade" data-noadvance' + D(650) + '>' +
+    (CHAT ? '' : '<div class="privacy a fade" data-noadvance' + D(650) + '>' +
       '<button class="sw" id="hideNames" role="switch" aria-checked="' + PRIV.names + '"><i class="tk"><b></b></i>Hide project names</button>' +
-      '<button class="sw" id="hideMoney" role="switch" aria-checked="' + PRIV.money + '"><i class="tk"><b></b></i>Hide $ amounts</button></div>' +
+      '<button class="sw" id="hideMoney" role="switch" aria-checked="' + PRIV.money + '"><i class="tk"><b></b></i>Hide $ amounts</button></div>') +
     '<div class="actions a"' + D(700) + '><button class="btn" id="save" data-noadvance>Save image</button><button class="btn ghost" id="copycap" data-noadvance>Copy caption</button><button class="btn ghost" id="replay" data-noadvance>Replay</button></div>',
     cues:[[250, function(){ sfx.chime(); }]],
     init:function(el){ posterData = {d:d, year:year, range:range, models:models, ranked:ranked, scratch:scratch, api:api, paid:paid, mult:mult, daily:daily, dkeys:dkeys}; drawAllPosters(); }});
@@ -1636,7 +1675,9 @@ function drawPoster(cv, d, x, size, style){
   if (x.api > 0 && !PRIV.money) facts.push(wide ? ['API value', usd(x.api), MONO, acc] : ['API-price value', usd(x.api) + (x.paid > 0 ? '  /  paid ' + usd(x.paid) : ''), MONO, acc]);
   if (N(T.prompts)) facts.push(['Prompts', int(T.prompts), MONO]);
   if (tp) facts.push(['Top project', PRIV.names ? 'a secret project' : String(tp.name), SERIF]);
+  if (CHAT && (d.topics || [])[0] && d.topics[0].topic) facts.push(['Top topic', String(d.topics[0].topic), SERIF]);
   if (N(T.longest_streak_days)) facts.push(['Longest streak', int(T.longest_streak_days) + ' days', MONO]);
+  if (CHAT && N(T.active_days)) facts.push(['Days you showed up', int(T.active_days), MONO]);
   if (N(T.tokens_total)) facts.push(['Tokens', compact(T.tokens_total), MONO]);
   if (N(T.lines_added)) facts.push(['Lines written', int(T.lines_added), MONO]);
   if (x.models[0]) facts.push(['Favourite model', modelName(x.models[0].name), SERIF]);
@@ -1653,7 +1694,7 @@ function drawPoster(cv, d, x, size, style){
   var k = wide ? .7 : L.hs / 250, small = Math.round(19 + 5*k), kk = Math.max(.8, k);
   function header(){
     drawSpark(c, P + 26*kk, L.hdr - 10*kk, .3*kk, S.brand, 0);
-    spaced('Claude Code Wrapped' + (wide ? ' · ' + x.year : ''), P + 68*kk, L.hdr, small, fg, 'left', W * .62);
+    spaced(U.brand + (wide ? ' · ' + x.year : ''), P + 68*kk, L.hdr, small, fg, 'left', W * .62);
     if (!wide) { c.font = '400 ' + Math.round(24 + 6*k) + 'px ' + MONO; c.fillStyle = muted; c.textAlign = 'right'; c.fillText(String(x.year), W - P, L.hdr + 1); }
     if (S.masthead) hline(P, W - P, L.hdr + (wide ? 26 : 34*kk), fg, 2);
   }
@@ -1675,11 +1716,11 @@ function drawPoster(cv, d, x, size, style){
     var LS = Math.round(wide ? 15 : 13 + 7 * kk), SUBS = Math.round(wide ? 19 : 17 + 9 * kk);
     var hrs24b = (d.hours && d.hours.length === 24) ? d.hours.map(N) : null;
     var TL = {
-      hours: {bg:INKC, fg:PAP, lab:'Hours together', big:hs, sub:ch > h ? 'Claude put in ' + hrs(ch) + ' hours. That’s ' + d1(ch / h) + '×.' : plural(T.sessions, 'session'), pic:'hug'},
-      money: showMult && !PRIV.money ? {bg:CLAY, fg:INK, lab:'Worth, at API prices', big:ms, sub:usd(x.api) + ' for ' + usd(x.paid), pic:'coins'} : {bg:CLAY, fg:INK, lab:'Prompts', big:compact(T.prompts), sub:'sent to Claude'},
+      hours: {bg:INKC, fg:PAP, lab:U.lab, big:hs, sub:ch > h ? 'Claude put in ' + hrs(ch) + ' hours. That’s ' + d1(ch / h) + '×.' : CHAT ? plural(T.active_days, 'active day') : plural(T.sessions, 'session'), pic:'hug'},
+      money: showMult && !PRIV.money ? {bg:CLAY, fg:INK, lab:'Worth, at API prices', big:ms, sub:usd(x.api) + ' for ' + usd(x.paid), pic:'coins'} : CHAT ? {bg:CLAY, fg:INK, lab:'Showed up', big:String(int(T.active_days)), sub:'days with Claude'} : {bg:CLAY, fg:INK, lab:'Prompts', big:compact(T.prompts), sub:'sent to Claude'},
       streak: stB ? {bg:KRAFT, fg:INK, lab:'Longest streak', big:String(stB), sub:'days in a row', pic:'chain', n:stB} : {bg:KRAFT, fg:INK, lab:'Active days', big:String(int(T.active_days)), sub:'days with Claude', pic:'chain', n:N(T.active_days)},
       year: {bg:INKC, fg:PAP, lab:'Every day of ' + x.year, grid:true},
-      par: parB >= 2 ? {bg:KRAFT, fg:INK, lab:'At once', big:String(parB), sub:'Claudes in parallel', pic:'crowd', n:parB} : {bg:KRAFT, fg:INK, lab:'Tool calls', big:compact(T.tool_calls), sub:'and counting'},
+      par: parB >= 2 ? {bg:KRAFT, fg:INK, lab:'At once', big:String(parB), sub:'Claudes in parallel', pic:'crowd', n:parB} : CHAT ? {bg:KRAFT, fg:INK, lab:'Biggest day', big:String(int((d.busiest_day || {}).hours)), sub:'chats' + (pDate((d.busiest_day || {}).date) ? ' on ' + fDay(pDate(d.busiest_day.date)) : '')} : {bg:KRAFT, fg:INK, lab:'Tool calls', big:compact(T.tool_calls), sub:'and counting'},
       peak: {bg:CLAY, fg:INK, lab:'Peak hour', big:String(d.peak_hour_label || '—'), sub:pkB >= 0 ? peakName(pkB)[0] : '', pic:hrs24b ? 'ring' : ''},
       you: {bg:INKC, fg:PAP, ac:CLAY, lab:'You are', title:String(a.title || 'A builder'), sub:x.models[0] ? 'Mostly on ' + modelName(x.models[0].name) : '', pic:'spark'}
     };
@@ -1830,7 +1871,7 @@ function drawPoster(cv, d, x, size, style){
     header();
     if (wide) {
       var NX1 = 660, QX0 = 724, QX1 = W - P, qy = 150;
-      spaced('Hours together', P, 176, 22, muted);
+      spaced(U.lab, P, 176, 22, muted);
       put(hs, P - 10, 436, '500 %px ' + SERIF, 330, NX1 - P, fg, 'left');
       put(sub, P, 496, 'italic 400 %px ' + SERIF, 27, NX1 - P, muted, 'left');
       hline(QX0 - 29, QX0 - 27, 150, S.rule, 360);
@@ -1849,7 +1890,7 @@ function drawPoster(cv, d, x, size, style){
     var need = f1 * CAP + lab + (n2 ? f2 * CAP + lab + gap : 0), sc = Math.min(1, (z1 - z0) / need);
     f1 = Math.floor(f1 * sc); f2 = Math.floor(f2 * sc);
     var used = f1 * CAP + lab + (n2 ? f2 * CAP + lab + gap : 0), ny = z0 + Math.max(0, (z1 - z0 - used) * .4);
-    spaced('Hours together', P, ny + small, small, muted);
+    spaced(U.lab, P, ny + small, small, muted);
     ny += lab + f1 * CAP;
     c.font = '500 ' + f1 + 'px ' + SERIF; c.textAlign = 'left'; c.fillStyle = fg; c.fillText(hs, P - f1 * .045, ny);
     if (n2) {
@@ -1865,7 +1906,7 @@ function drawPoster(cv, d, x, size, style){
   if (S.kind === 'together') {
     header();
     var tTop = L.hdr + (wide ? 34 : 56 * kk), tBot = L.foot - (wide ? 44 : 70 * kk), days = h / 24;
-    var tLine = ch > h && h > 0 ? 'Claude put in ' + hrs(ch) + ' hours. That’s ' + d1(ch / h) + '× you.' : d1(days) + ' full days, side by side.';
+    var tLine = ch > h && h > 0 ? 'Claude put in ' + hrs(ch) + ' hours. That’s ' + d1(ch / h) + '× you.' : CHAT ? plural(T.active_days, 'day') + ', side by side.' : d1(days) + ' full days, side by side.';
     var HRT = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
     function heart(px, py, sz){ for (var j = 0; j < 6; j++) for (var q = 0; q < 7; q++) if (HRT[j].charAt(q) === '#') c.fillRect(Math.round(px + q * sz), Math.round(py + j * sz), Math.ceil(sz), Math.ceil(sz)); }
     function hug(x0, y0, w0, h0){
@@ -1883,7 +1924,7 @@ function drawPoster(cv, d, x, size, style){
       hug(P - 10, tTop, hw, tBot - tTop);
       var tx = P + hw + 36, tw = W - P - tx, ny = tTop + (tBot - tTop) * .52;
       var tns = put(hs, tx - 6, ny, '400 %px ' + SERIF, 200, tw, fg, 'left');
-      put('hours together', tx, ny + 64, '400 %px ' + SERIF, 52, tw, fg, 'left');
+      put(U.low, tx, ny + 64, '400 %px ' + SERIF, 52, tw, fg, 'left');
       put(tLine, tx, ny + 118, 'italic 400 %px ' + SERIF, 30, tw, muted, 'left');
     } else {
       var NS = {story:330, portrait:260, square:230}[size], blockH = {story:560, portrait:420, square:330}[size];
@@ -1894,7 +1935,7 @@ function drawPoster(cv, d, x, size, style){
       var ns2 = put(hs, P - NS * .04, ny2, '400 %px ' + SERIF, NS, (W - 2 * P) * .66, fg, 'left');
       c.font = '400 ' + ns2 + 'px ' + SERIF; nW = c.measureText(hs).width;
       var ls = Math.round(ns2 * .2), lx = P + nW + ns2 * .1;
-      put('hours', lx, ny2 - ls * 1.15, '400 %px ' + SERIF, ls, W - P - lx, fg, 'left');
+      put(U.word, lx, ny2 - ls * 1.15, '400 %px ' + SERIF, ls, W - P - lx, fg, 'left');
       put('together', lx, ny2, '400 %px ' + SERIF, ls, W - P - lx, fg, 'left');
       put(tLine, P, ny2 + NS * .34, 'italic 400 %px ' + SERIF, Math.round(NS * .14), W - 2 * P, muted, 'left');
       if (size === 'story' && N(T.sessions)) spaced(int(T.sessions) + ' sessions · ' + int(T.active_days) + ' days', P, ny2 + NS * .58, Math.round(small * .9), muted, 'left', W - 2 * P);
@@ -1907,7 +1948,7 @@ function drawPoster(cv, d, x, size, style){
   if (S.kind === 'receipt') {
     var PAPER = '#FAF6EF', INK = '#1F1E1C', DIM = 'rgba(31,30,28,.62)', RED = '#C8623D';
     var items = [];
-    if (h > 0) items.push(['Hours together', hs]);
+    if (h > 0) items.push([U.lab, hs]);
     if (ch > 0) items.push(['Claude hours', hrs(ch)]);
     facts.forEach(function(r){ if (!/^API/.test(r[0])) items.push([r[0], r[0] === 'Top project' && PRIV.names ? 'redacted' : String(r[1])]); });
     var thanks = a.title ? 'Thank you, ' + String(a.title) : 'Thank you, come again';
@@ -1939,7 +1980,7 @@ function drawPoster(cv, d, x, size, style){
         if (!PRIV.money && x.api > 0) { y += u; item('Worth at API prices', usd(x.api), x0, x1, y, u * .5); }
         if (!PRIV.money && x.paid > 0) { y += u; item('You paid', usd(x.paid), x0, x1, y, u * .5); }
         y += u * 1.75; item('Return', ms, x0, x1, y, u * 1.3, RED, true);
-      } else { y += u * 1.75; item('Total hours', hs, x0, x1, y, u * 1.3, RED, true); }
+      } else { y += u * 1.75; item('Total ' + U.word, hs, x0, x1, y, u * 1.3, RED, true); }
       return y;
     }
     header();
@@ -1948,7 +1989,7 @@ function drawPoster(cv, d, x, size, style){
       slip(wx, wy, ww, wh, wt);
       var ly = wy + wt + wu * 1.15;
       drawSpark(c, wx + pad + 13, ly - 8, .2, '#D97757', 0);
-      c.font = '600 21px ' + SANS; spaced('Claude Code Wrapped', wx + pad + 40, ly, 21, INK, 'left', wm - wx - pad - 76);
+      c.font = '600 21px ' + SANS; spaced(U.brand, wx + pad + 40, ly, 21, INK, 'left', wm - wx - pad - 76);
       ly += wu * .8; c.font = '400 19px ' + MONO; c.fillStyle = DIM; c.textAlign = 'left'; c.fillText(x.range, wx + pad, ly);
       ly += wu * .55; dash(wx + pad, wm - 34, ly);
       ly = totals(wx + pad, wm - 34, ly, wu);
@@ -1969,7 +2010,7 @@ function drawPoster(cv, d, x, size, style){
     slip(sx, sy, sw, sh, st);
     var x0 = sx + Math.round(u * .95), x1 = sx + sw - Math.round(u * .95), cx = W / 2, y = sy + st + u * 1.15;
     drawSpark(c, cx, y, u * .0085, '#D97757', 0);
-    y += u * 1.35; centred('Claude Code Wrapped', cx, y, u * .5, INK, x1 - x0);
+    y += u * 1.35; centred(U.brand, cx, y, u * .5, INK, x1 - x0);
     y += u * .8; c.font = '400 ' + Math.round(u * .42) + 'px ' + MONO; c.fillStyle = DIM; c.textAlign = 'center'; c.fillText(x.range, cx, y);
     y += u * .7; dash(x0, x1, y);
     y += u * .25;
@@ -1988,7 +2029,7 @@ function drawPoster(cv, d, x, size, style){
     if (S.wm) drawSpark(c, W - 30, 96, 3.3, S.wm, 8);
     header();
     /* left: the two heroes, the line, the year */
-    spaced('Hours together', P, 172, 22, muted);
+    spaced(U.lab, P, 172, 22, muted);
     var hw = (LX1 - P) * (showMult ? .5 : 1), hsz = put(hs, P - 5, 322, '400 %px ' + SERIF, 164, hw - 16, fg, 'left');
     if (showMult) {
       c.font = '400 ' + hsz + 'px ' + SERIF;
@@ -2011,7 +2052,7 @@ function drawPoster(cv, d, x, size, style){
   /* story, portrait, square: one vertical composition, tuned per size */
   if (S.wm) drawSpark(c, L.sp[0], L.sp[1], L.sp[2], S.wm, 8);
   header();
-  spaced('Hours together', P, L.lab, small, muted);
+  spaced(U.lab, P, L.lab, small, muted);
   put(hs, P - 8*k, L.hero, '400 %px ' + SERIF, L.hs, showMult ? (W - 2*P) * .55 : W - 2*P, fg, 'left');
   if (showMult) {
     spaced('Value for money', W - P, L.lab, small, muted, 'right', (W - 2*P) * .42);
@@ -2036,6 +2077,12 @@ var F_SERIF = '"Tiempos Headline","Iowan Old Style","Charter","Source Serif 4",G
 var F_SANS = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",sans-serif';
 var F_MONO = 'ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
 function peakName(pk){
+  if (CHAT) return pk >= 5 && pk < 9 ? ['Early bird', 'Up before the world, already asking good questions.'] :
+    pk >= 9 && pk < 12 ? ['Morning person', 'Coffee in, questions out.'] :
+    pk >= 12 && pk < 15 ? ['Lunch-break thinker', 'Who needs lunch when there is something to figure out.'] :
+    pk >= 15 && pk < 18 ? ['Golden hour talker', 'Afternoon light, warm tea, and one more question.'] :
+    pk >= 18 && pk < 22 ? ['Evening regular', 'Dinner can wait. This conversation cannot.'] :
+    pk >= 22 || pk < 2 ? ['Night owl', 'The best ideas arrive after everyone logs off.'] : ['Witching hour wonderer', 'Nothing good happens at this hour. Except this chat.'];
   return pk >= 5 && pk < 9 ? ['Dawn patrol', 'Up before the standup. Suspicious.'] :
     pk >= 9 && pk < 12 ? ['Morning maker', 'Coffee in, commits out.'] :
     pk >= 12 && pk < 15 ? ['Lunch-break shipper', 'Who needs lunch when there is a diff to read.'] :
@@ -2080,7 +2127,7 @@ function cardFrame(cv, S, x, kicker, wm){
   c.fillStyle = S.bg; c.fillRect(0, 0, W, H);
   if (wm && S.wm) drawSpark(c, wm[0], wm[1], wm[2], S.wm, 8);
   drawSpark(c, P + 28, 136, .32, S.brand, 0);
-  K.spaced('Claude Code Wrapped', P + 74, 146, 26, S.fg);
+  K.spaced(U.brand, P + 74, 146, 26, S.fg);
   c.font = '400 30px ' + F_MONO; c.fillStyle = S.muted; c.textAlign = 'right'; c.fillText(String(x.year), W - P, 147);
 
   c.font = '400 20px ' + F_MONO; c.fillStyle = S.muted; c.textAlign = 'left'; c.fillText(x.range || String(x.year), P, H - 84);
@@ -2116,20 +2163,20 @@ var RENDER = {
         K.put(ms, P - 14, 1040, '400 %px ' + F_MONO, 400, W - 2*P + 10, S.acc);
         K.put('the value of what I paid.', P, 1170, 'italic 400 %px ' + F_SERIF, 84, W - 2*P, S.fg);
       } else K.put(compact(T.tokens_total) + ' tokens', P - 8, 1040, '400 %px ' + F_MONO, 220, W - 2*P, S.fg);
-      if (N(T.hours_together)) K.put('From ' + hs + ' hours together with Claude.', P, 1290, 'italic 400 %px ' + F_SERIF, 48, W - 2*P, S.muted);
+      if (N(T.hours_together)) K.put('From ' + hs + ' ' + U.low + ' with Claude.', P, 1290, 'italic 400 %px ' + F_SERIF, 48, W - 2*P, S.muted);
     }
   },
   hours: function(cv, d, x){
     var S = PAL.paper, f = cardFrame(cv, S, x, 'Time together', [1010, 300, 6]), c = f.c, K = f.K, W = f.W, P = f.P, T = d.totals || {};
     var h = N(T.hours_together), ch = N(T.claude_hours), hs = hrs(h), m = h > 0 && ch > h ? ch / h : 0;
     K.put(hs, P - 16, 800, '400 %px ' + F_MONO, 480, W - 2*P + 16, S.fg);
-    K.put('hours together', P, 930, '400 %px ' + F_SERIF, 112, W - 2*P, S.fg);
+    K.put(U.low, P, 930, '400 %px ' + F_SERIF, 112, W - 2*P, S.fg);
     K.para(h / 24 >= 14 ? d1(h / 24) + ' full days together. Longer than most situationships, and Claude never asked “what are we?”' : h / 24 >= 2 ? d1(h / 24) + ' full days together. Your gf/bf has questions.' : 'Short and sweet, like a first date that went fine.', P, 1030, 'italic 400 50px ' + F_SERIF, W - 2*P, 64, S.muted, 3);
     if (ch > 0) {
       K.line(P, W - P, 1230, S.rule);
       K.spaced('Meanwhile, Claude clocked', P, 1310, 30, S.muted);
       var s = K.put(hrs(ch), P - 6, 1480, '400 %px ' + F_MONO, 160, m ? 420 : W - 2*P, S.fg), w = K.width(hrs(ch));
-      c.font = 'italic 400 60px ' + F_SERIF; c.fillStyle = S.muted; c.textAlign = 'left'; c.fillText('hours', P + w + 16, 1480);
+      c.font = 'italic 400 60px ' + F_SERIF; c.fillStyle = S.muted; c.textAlign = 'left'; c.fillText(U.word, P + w + 16, 1480);
       if (m) K.put(d1(m) + '×', W - P, 1480, '400 %px ' + F_MONO, 110, 240, S.acc, 'right');
       var bx = P + 190, bw = W - P - bx, mxh = Math.max(h, ch);
       K.spaced('You', P, 1578, 24, S.muted); c.fillStyle = S.fg; K.rr(bx, 1560, Math.max(12, bw * h / mxh), 18, 9);
@@ -2198,12 +2245,12 @@ var RENDER = {
       polymath: [['Projects', N(T.projects) ? int(T.projects) : ''], ['Models used', x.models.length ? String(x.models.length) : ''], ['Tool calls', N(T.tool_calls) ? int(T.tool_calls) : '']],
       night: [['Hours after dark', N(d.night_share) ? Math.round(N(d.night_share)*100) + '%' : ''], ['Peak hour', d.peak_hour_label || ''], ['Longest sitting', N((d.longest_focus||{}).hours) ? d1(d.longest_focus.hours) + ' h' : '']],
       dawn: [['Peak hour', d.peak_hour_label || ''], ['Active days', N(T.active_days) ? int(T.active_days) : ''], ['Longest streak', N(T.longest_streak_days) ? int(T.longest_streak_days) + ' days' : '']],
-      marathoner: [['Longest sitting', N((d.longest_focus||{}).hours) ? d1(d.longest_focus.hours) + ' h' : ''], ['Longest streak', N(T.longest_streak_days) ? int(T.longest_streak_days) + ' days' : ''], ['Hours together', N(T.hours_together) ? hrs(T.hours_together) : '']],
+      marathoner: [['Longest sitting', N((d.longest_focus||{}).hours) ? d1(d.longest_focus.hours) + ' h' : ''], ['Longest streak', N(T.longest_streak_days) ? int(T.longest_streak_days) + ' days' : ''], [U.lab, N(T.hours_together) ? hrs(T.hours_together) : '']],
       operator: [['Tool calls', N(T.tool_calls) ? int(T.tool_calls) : ''], ['Files touched', N(T.files_touched) ? int(T.files_touched) : ''], ['Sessions', N(T.sessions) ? int(T.sessions) : '']],
       explorer: [['Projects', N(T.projects) ? int(T.projects) : ''], ['Sessions', N(T.sessions) ? int(T.sessions) : ''], ['Prompts', N(T.prompts) ? int(T.prompts) : '']],
       builder: [['Lines written', N(T.lines_added) ? int(T.lines_added) : ''], ['Files touched', N(T.files_touched) ? int(T.files_touched) : ''], ['Tool calls', N(T.tool_calls) ? int(T.tool_calls) : '']]
     };
-    var fallback = [['Hours together', N(T.hours_together) ? hrs(T.hours_together) : ''], ['Prompts', N(T.prompts) ? int(T.prompts) : ''], ['Longest streak', N(T.longest_streak_days) ? int(T.longest_streak_days) + ' days' : '']];
+    var fallback = [[U.lab, N(T.hours_together) ? hrs(T.hours_together) : ''], ['Prompts', N(T.prompts) ? int(T.prompts) : ''], ['Longest streak', N(T.longest_streak_days) ? int(T.longest_streak_days) + ' days' : '']];
     var stats = (pool[a.key] || []).concat(fallback).filter(function(s, i, arr){ return s[1] && arr.findIndex(function(o){ return o[0] === s[0]; }) === i; }).slice(0, 3);
     var rh = 82, sy = Y0 + CH - pad + 8 - stats.length*rh;
     if (stats.length) K.spaced('Earned with', X0 + pad, sy - 26, 22, '#C8623D');
@@ -2227,9 +2274,9 @@ function exportCard(id){
 function shareCaption(){
   var d = posterData && posterData.d; if (!d) return '';
   var T = d.totals || {}, x = posterData, bits = [], a = (d.archetype || {}).title;
-  if (N(T.hours_together)) bits.push(hrs(T.hours_together) + ' hours together');
+  if (N(T.hours_together)) bits.push(hrs(T.hours_together) + ' ' + U.low);
   if (x.paid > 0 && x.mult > 0) bits.push(multText(x.mult) + ' value'); else if (N(T.prompts)) bits.push(int(T.prompts) + ' prompts');
-  var tail = ' ' + SITE + ' #ClaudeWrapped', head = 'My ' + x.year + ' with Claude Code';
+  var tail = ' ' + SITE + ' #ClaudeWrapped', head = 'My ' + x.year + ' with ' + U.src;
   var s = head + (bits.length ? ': ' + bits.join(', ') : '') + (a ? (bits.length ? ', and I’m ' : ': I’m ') + a : '') + '.' + tail;
   if (s.length > 280) s = head + (bits.length ? ': ' + bits.join(', ') : '') + '.' + tail;
   return s.length > 280 ? s.slice(0, 279 - tail.length) + '…' + tail : s;
@@ -2366,7 +2413,7 @@ function pulseBrand(){ var b = $('#bspark'); if (!b || RM) return; b.classList.r
 
 var SHARE_BTN = '';
 function mount(d){
-  cards = build(d);
+  setSource(d); cards = build(d);
   applyTeases();
   deck.innerHTML = cards.map(function(c, i){ return '<section class="card t-' + c.theme + '" data-id="' + c.id + '" aria-hidden="true">' + c.html + SHARE_BTN + '</section>'; }).join('');
   els = Array.prototype.slice.call(deck.children);
@@ -2506,16 +2553,16 @@ function teaseArt(el, id, t){
     ClawdSprite.draw(x, t > 1100 ? 'cheer' : 'idle', 2 * u, base - 15 * gs, gs, {body:body, eye:th.bg});
     return;
   }
-  x.globalAlpha = 1; clawd(cx, id === 'projects' || id === 'models' ? (t > 1000 ? 'cheer' : 'idle') : 'idle', 1, id === 'heat' && !walking);
+  x.globalAlpha = 1; clawd(cx, id === 'projects' || id === 'models' || id === 'memory' ? (t > 1000 ? 'cheer' : 'idle') : 'idle', 1, id === 'heat' && !walking);
   x.globalAlpha = pop;
   if (id === 'hours') grid(['.###.', '#...#', '...#.', '..#..', '.....', '..#..'], px0, top - 10 * u + bob, u * 1.2, th.fg);
   else if (id === 'money') { var cyc = top - 6 * u - pop * 4 * u; x.fillStyle = acc; R(px0 + u, cyc, 5 * u, 7 * u); R(px0, cyc + u, 7 * u, 5 * u); x.fillStyle = th.bg; R(px0 + 3 * u, cyc + 2 * u, u, 3 * u); }
   else if (id === 'tokens') { var cols = [th.fg, acc, th.fg, acc]; for (i = 0; i < 4; i++) { x.fillStyle = cols[i]; x.globalAlpha = pop * (i % 2 ? 1 : .85); R(px0 + (i % 2) * u, base - (i + 1) * 3 * u + u, 10 * u - (i % 2) * 2 * u, 2.4 * u); } }
   else if (id === 'heat') { x.fillStyle = th.fg; [['###', '..#', '.#.', '###'], ['##', '.#', '##']].forEach(function(z, j){ x.globalAlpha = pop * (j ? .6 : 1); grid(z, px0 + j * 5 * u, top - 6 * u - j * 5 * u + bob, u, th.fg); }); }
   else if (id === 'clock') { var sx = px0 + 6 * u, sy = top - 4 * u; x.fillStyle = acc; R(sx - 3 * u, sy - 3 * u, 6 * u, 6 * u); for (i = 0; i < 8; i++) { var an = i * Math.PI / 4 + t / 900; R(sx + Math.cos(an) * 5.5 * u - u / 2, sy + Math.sin(an) * 5.5 * u - u / 2, u, u); } }
-  else if (id === 'projects' || id === 'models') grid(HEART, px0, top - 8 * u - pop * 2 * u + bob, u, acc);
+  else if (id === 'projects' || id === 'models' || id === 'memory') grid(HEART, px0, top - 8 * u - pop * 2 * u + bob, u, acc);
   else if (id === 'sitting') { x.fillStyle = th.fg; for (i = 0; i < 3; i++) { x.globalAlpha = pop * (Math.floor(t / 250) % 3 >= i ? 1 : .25); R(px0 + i * 3 * u, top - 2 * u, 2 * u, 2 * u); } }
-  else if (id === 'words') { x.fillStyle = th.fg; R(px0, top - 10 * u, 16 * u, 8 * u); R(px0 + 2 * u, top - 2 * u, 2 * u, 2 * u); x.fillStyle = th.bg; for (i = 0; i < 3; i++) R(px0 + 3 * u + i * 4 * u, top - 7 * u, 2 * u, 2 * u); }
+  else if (id === 'words' || id === 'topics') { x.fillStyle = th.fg; R(px0, top - 10 * u, 16 * u, 8 * u); R(px0 + 2 * u, top - 2 * u, 2 * u, 2 * u); x.fillStyle = th.bg; for (i = 0; i < 3; i++) R(px0 + 3 * u + i * 4 * u, top - 7 * u, 2 * u, 2 * u); }
   x.globalAlpha = 1;
 }
 function cardOff(){ var e = els[cur]; return e ? (parseFloat(e.style.getPropertyValue('--o')) || 0) : 0; }

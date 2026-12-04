@@ -4,3 +4,4 @@ claude-wrapped-*.html
 wrapped.json
 .DS_Store
 .wrangler/
+dist/demo-claudeai.json
