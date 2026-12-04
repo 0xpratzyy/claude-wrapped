@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F1EA">
 <title>Make your own Claude Wrapped: your year with Claude</title>
-<meta name="description" content="Your year with Claude, as a tap-through story: streaks, top projects and your Claude personality. Type /wrapped in Claude Code, or add the skill in claude.ai and ask for it on web, desktop or mobile. Free and open.">
+<meta name="description" content="Your year with Claude, as a tap-through story: streaks, top projects and your Claude personality. Type /wrapped in Claude Code, or paste one prompt into claude.ai on web, desktop or mobile. Free and open.">
 <link rel="canonical" href="https://claudewrapped.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Claude Wrapped">
 <meta property="og:url" content="https://claudewrapped.xyz/">
 <meta property="og:title" content="Make your own Claude Wrapped">
-<meta property="og:description" content="Type /wrapped in Claude Code, or ask for it in claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
+<meta property="og:description" content="Type /wrapped in Claude Code, or paste one prompt into claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
 <meta property="og:image" content="https://claudewrapped.xyz/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Make your own Claude Wrapped">
-<meta name="twitter:description" content="Type /wrapped in Claude Code, or ask for it in claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
+<meta name="twitter:description" content="Type /wrapped in Claude Code, or paste one prompt into claude.ai on web, desktop or mobile. A tap-through story of your year with Claude. Free and open.">
 <meta name="twitter:image" content="https://claudewrapped.xyz/og.png">
 <meta name="twitter:image:alt" content="YOUR 2026 in dot lettering, the /wrapped command, and Clawd on a dotted horizon. claudewrapped.xyz">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -162,15 +162,12 @@ kbd{font:500 .88em var(--mono);letter-spacing:-.02em;padding:.14em .45em;border-
 .ways button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#C8643F}
 .way[hidden]{display:none}
 .way h3{margin-top:22px}
-.steps{list-style:none;counter-reset:st;margin-top:16px;display:grid;gap:18px}
-.steps li{counter-increment:st;position:relative;padding-left:36px;font:400 14.5px/1.5 var(--sans);color:rgba(31,30,28,.74)}
-.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--mono);background:var(--ink);color:var(--paper)}
-.steps b{display:block;margin-bottom:3px;font:600 15px/1.4 var(--sans);color:var(--ink)}
-.steps .dl{margin-top:8px}
-.steps .cmd{margin:9px 0 9px}
+.note{margin-top:12px;padding-top:12px;border-top:1px solid rgba(31,30,28,.12);font:400 13.5px/1.5 var(--sans);color:rgba(31,30,28,.62)}
+.note + .note{margin-top:0;border-top:0;padding-top:8px}
+.note a{font-weight:500;color:var(--ink)}
 .cmd.say code::before{content:"> "}
 @media (max-width:440px){.ways{gap:18px}.ways button span{display:none}}
-@media (max-width:519px){.cmd.say{flex-direction:row}.cmd.say code{font-size:12px;padding:12px 4px 12px 14px}.cmd.say .copy{min-width:72px;min-height:0}}
+@media (max-width:519px){.cmd.say code{font-size:12px;padding:13px 14px 6px}}
 
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
@@ -231,22 +228,18 @@ posthog.register({site: 'claudewrapped'});
           <p class="then">Then type <kbd>/wrapped</kbd> in Claude Code.<span>Runs locally. Nothing leaves your machine. <a href="demo.html" data-demo="claude_code">See the demo story</a></span></p>
         </div>
         <div class="way" id="w-web" role="tabpanel" aria-labelledby="t-web">
-          <h3>Three steps, once:</h3>
-          <ol class="steps">
-            <li><b>Download the skill.</b><a class="btn pri dl" id="dl" href="claude-wrapped-skill.zip" download>Download the skill (.zip)</a></li>
-            <li><b>Add it in claude.ai.</b>Open Settings &rarr; Capabilities. Turn on code execution and chat search, then upload the zip under Skills. Do this once on web or desktop, and it works in the mobile app too.</li>
-            <li><b>Ask for it in any chat.</b>
-              <div class="cmd say">
-                <code>make my Claude Wrapped</code>
-                <button class="copy" type="button" data-copy="make my Claude Wrapped" data-ev="claudeai_prompt_copied" aria-label="Copy the prompt">
-            <span class="idle">Copy</span>
-            <span class="glyph" aria-hidden="true"><b>&#x273B;</b></span>
-            <span class="ok" aria-hidden="true">Copied</span>
-          </button>
-              </div>
-              Claude reads back through your chats, adds a few lines from its memory of you, and hands back your story as a file to open.</li>
-          </ol>
-          <p class="then"><span>This version counts chats, not hours, and skips tokens, cost, models and tools. <a href="demo-claudeai.html" data-demo="claudeai">See the claude.ai demo</a></span></p>
+          <h3>Paste this into any chat:</h3>
+          <div class="cmd say">
+            <code>Make my Claude Wrapped for 2026. Follow the instructions at https://claudewrapped.xyz/claude.md, using my past chats and what you remember about me.</code>
+            <button class="copy" type="button" data-copy="Make my Claude Wrapped for 2026. Follow the instructions at https://claudewrapped.xyz/claude.md, using my past chats and what you remember about me." data-ev="claudeai_prompt_copied" aria-label="Copy the prompt">
+              <span class="idle">Copy</span>
+              <span class="glyph" aria-hidden="true"><b>&#x273B;</b></span>
+              <span class="ok" aria-hidden="true">Copied</span>
+            </button>
+          </div>
+          <p class="then">First turn on code execution and chat search in Settings &rarr; Capabilities.<span>Claude reads back through your chats and replies with a link that plays your story. It counts chats, not hours. <a href="demo-claudeai.html" data-demo="claudeai">See the claude.ai demo</a></span></p>
+          <p class="note">Your numbers ride after the # in that link, which never reaches a server. Share the posters, not the link.</p>
+          <p class="note">Rather install it? <a id="dl" href="claude-wrapped-skill.zip" download>Download the skill (.zip)</a> and upload it under Skills on the same settings page.</p>
         </div>
         <div class="acts" style="margin-top:22px">
           <button class="btn" type="button" id="retry">Walk it again</button>
@@ -718,7 +711,7 @@ function openEnd(){
   if (RM) endEl.style.transition = 'none';
   endEl.classList.add('on'); endEl.scrollTop = 0; banner.classList.remove('on');
   track('end_card_viewed', {kind: endKind || 'skip'});
-  try { $('.way:not([hidden]) .copy, .way:not([hidden]) .dl').focus({preventScroll: true}); } catch (e) {}
+  try { $('.way:not([hidden]) .copy').focus({preventScroll: true}); } catch (e) {}
 }
 function closeEnd(){ endEl.classList.remove('on'); }
 retryBtn.addEventListener('click', function(){ track('retry_clicked', {kind: endKind, label: retryBtn.textContent}); startRun(); });
