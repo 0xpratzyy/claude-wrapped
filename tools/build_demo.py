@@ -34,9 +34,13 @@ js = ("/* Claude Wrapped player for claude.ai artifacts. github.com/0xpratzyy/cl
       "   Built by tools/build_demo.py from template/index.html: don't edit by hand. */\n"
       "(function(){\n"
       "var H = " + json.dumps(player_html) + ";\n"
-      "var L = JSON.stringify(String(window.WRAPPED_LINK || '')).replace(/</g, '\\\\u003c');\n"
-      "function go(){ document.open(); document.write(H.replace('<head>', '<head><script>window.WRAPPED_LINK=' + L + ';<\\/script>')); document.close(); }\n"
-      "if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(go, 0); }); else setTimeout(go, 0);\n"
+      "function go(){\n"
+      "  var doc = new DOMParser().parseFromString(H, 'text/html'), code = [];\n"
+      "  [].forEach.call(doc.querySelectorAll('script'), function(s){ code.push(s.textContent); s.parentNode.removeChild(s); });\n"
+      "  document.replaceChild(document.adoptNode(doc.documentElement), document.documentElement);\n"
+      "  code.forEach(function(c){ var el = document.createElement('script'); el.textContent = c; document.body.appendChild(el); });\n"
+      "}\n"
+      "if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();\n"
       "})();\n")
 assert player_html.count("<head>") == 1
 open(os.path.join(root, "dist", "player.js"), "w", encoding="utf-8").write(js)
