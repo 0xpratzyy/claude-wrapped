@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .plist.compact li{padding:1.25cqw 0 1.05cqw}
 .plist.compact .n{font-size:4.5cqw}
 .plist.compact .h{font-size:3.4cqw}
-.shelf{height:27cqw!important}
+.shelf{height:27cqw!important}.shelf.two{height:14cqw!important}
 .card.on .words .wd.a{animation:drop .95s cubic-bezier(.3,0,.5,1) var(--d,0ms) backwards}
 @keyframes drop{0%{opacity:0;transform:translateY(-60cqw) rotate(-7deg)}50%{opacity:1;transform:translateY(1.6cqw) rotate(1.2deg)}68%{transform:translateY(-1.1cqw) rotate(-.6deg)}84%{transform:translateY(.4cqw)}100%{transform:none}}
 /* slow life after the entrance: big numbers breathe, rows glint once */
@@ -203,10 +203,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .foot{font:400 2.5cqw/1.4 var(--sans);color:var(--muted);letter-spacing:.02em}
 
 /* tokens */
-.shelf{display:flex;align-items:flex-end;gap:.6cqw;height:17cqw;border-bottom:1px solid var(--fg);padding:0 1cqw}
-.shelf i{flex:1;max-width:5cqw;border-radius:.4cqw .4cqw 0 0;background:var(--ink);transform-origin:bottom}
-.shelf i:nth-child(3n){background:var(--paper)}
-.shelf i:nth-child(7n+2){background:#8E4429}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:.45cqw;height:17cqw;padding:0 2cqw 1.3cqw}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.3cqw;border-radius:.3cqw;background:rgba(245,241,234,.22);box-shadow:0 .5cqw 0 rgba(245,241,234,.07)}
+.shelf .bk{position:relative;display:block;flex:none}
+.shelf .bk i{position:absolute;inset:0;border-radius:.35cqw .35cqw .1cqw .1cqw}
+.shelf .bk.bkb i{background-image:linear-gradient(transparent 14%,rgba(20,20,19,.28) 14%,rgba(20,20,19,.28) 18%,transparent 18%,transparent 80%,rgba(20,20,19,.28) 80%,rgba(20,20,19,.28) 84%,transparent 84%)!important}
+.shelf .bk.lean{transform:rotate(9deg);transform-origin:bottom left;margin-left:1.2cqw}
 
 /* heat */
 .months{display:grid;grid-template-columns:repeat(27,1fr);gap:.55cqw;font:500 2.3cqw var(--mono);color:var(--muted);height:4cqw;letter-spacing:0}
@@ -225,7 +227,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .clock{width:84cqw;height:84cqw;align-self:center;margin:-2cqw 0}
 .clock svg{width:100%;height:100%;display:block;overflow:visible}
 .clock text{font-family:var(--mono);fill:currentColor}
-.tease{position:absolute;inset:0;z-index:3;background:var(--bg);display:flex;align-items:center;padding:0 9cqw;pointer-events:none;visibility:hidden}
+.tease{position:absolute;inset:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:7cqw;padding:0 9cqw;pointer-events:none;visibility:hidden}
+.tease canvas.tclawd{display:block;width:100%;height:26cqw}
 .tease span{font:italic 400 9.4cqw/1.1 var(--serif);letter-spacing:-.02em;text-wrap:balance}
 .card.on .tease{animation:tease var(--tz,1900ms) linear both}
 .card.on .tease span{animation:rise .8s var(--out) 150ms backwards}
@@ -547,8 +550,31 @@ sndBtn.addEventListener('click', function(e){
   if (soundOn && !AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); else soundOn = false; }
   if (AC && AC.state === 'suspended') AC.resume();
   sndBtn.classList.toggle('on', soundOn); sndBtn.setAttribute('aria-pressed', String(soundOn));
-  if (soundOn) sfx.chime();
+  if (soundOn) { sfx.chime(); musicStart(); } else musicStop();
 });
+/* the soundtrack: inlined by build.py, decoded on first use, looped quietly under the effects */
+var MUSIC = /*__MUSIC__*/null, mBuf = null, mSrc = null, mGain = null, mLoading = false;
+function musicStart(){
+  if (!MUSIC || !AC || mSrc) return;
+  if (!mBuf) {
+    if (mLoading) return; mLoading = true;
+    try {
+      var bin = atob(MUSIC.slice(MUSIC.indexOf(',') + 1)), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      AC.decodeAudioData(arr.buffer, function(buf){ mBuf = buf; mLoading = false; if (soundOn) musicStart(); }, function(){ mLoading = false; });
+    } catch (e) { mLoading = false; }
+    return;
+  }
+  var t = AC.currentTime;
+  mGain = AC.createGain(); mGain.gain.setValueAtTime(0.0001, t); mGain.gain.exponentialRampToValueAtTime(.24, t + 1.2);
+  mSrc = AC.createBufferSource(); mSrc.buffer = mBuf; mSrc.loop = true; mSrc.connect(mGain); mGain.connect(AC.destination); mSrc.start(t);
+}
+function musicStop(){
+  if (!mSrc || !AC) return;
+  var s = mSrc, g = mGain, t = AC.currentTime; mSrc = null;
+  try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(.0001, g.gain.value), t); g.gain.exponentialRampToValueAtTime(.0001, t + .4); s.stop(t + .45); } catch (e) {}
+}
+document.addEventListener('visibilitychange', function(){ if (!AC) return; if (document.hidden) AC.suspend(); else if (soundOn) AC.resume(); });
 
 /* === SHARED: DOT WORLD START === */
 /* A dot-matrix landscape renderer: everything is circles on a grid. Self-contained, no dependencies.
@@ -1092,11 +1118,11 @@ var VIZ = {
 };
 
 /* signature for the posters: hills, a risen sun, and the companion on the footer line */
-function posterWorld(c, W, H, S, minimal){
+function posterWorld(c, W, H, S, minimal, noSun){
   var u = W / 100, gy = H - 1, a = minimal ? .6 : 1, warm = S.bg === '#D97757' ? '#FAF6EF' : '#D97757', hh = Math.min(H * .16, 26 * u);
   function col(t){ return DotWorld.mix(S.bg, S.fg, t * a); }
   var sr = Math.max(hh * .26, 4.2 * u);
-  DotWorld.disc(c, W * .8, gy - Math.max(hh * .78, sr * 1.15), sr, 1.5 * u, .5 * u, DotWorld.mix(S.bg, warm, .2 * a));
+  if (!noSun) DotWorld.disc(c, W * .8, gy - Math.max(hh * .78, sr * 1.15), sr, 1.5 * u, .5 * u, DotWorld.mix(S.bg, warm, .2 * a));
   DotWorld.terrain(c, {w:W, base:gy, step:1.5 * u, r:.44 * u, offset:40 * u, amp:hh * .62, wl:22 * u, seed:2, color:col(.06)});
   DotWorld.terrain(c, {w:W, base:gy, step:1.5 * u, r:.44 * u, offset:90 * u, amp:hh * .3, wl:12 * u, seed:7, color:col(.09)});
 }
@@ -1251,7 +1277,18 @@ function build(d){
     var tot = compact(T.tokens_total), out = N(T.tokens_out), novels = out / 120000, cache = N(T.tokens_cache_read) / N(T.tokens_total);
     var per = 1; [1,2,5,10,20,30,40,50,75,100,150,250,500,1000,2500,5000,10000].some(function(s){ per = s; return novels / s <= 44; });
     var spines = Math.max(1, Math.min(44, Math.round(novels / per)));
-    var shelf = ''; for (var i = 0; i < spines; i++) shelf += '<i class="a gy" style="--d:' + (2700 + i*32) + 'ms;height:' + (58 + rnd(i + 3)*42).toFixed(0) + '%"></i>';
+    /* a bookshelf: light, varied books that read on black; tall runs wrap to a second shelf */
+    var BOOK = ['#D97757', '#F5F1EA', '#E8A285', '#CFC7BA', '#A39B8F', '#F0C9B4'];
+    var rows = spines > 22 ? [Math.ceil(spines / 2), Math.floor(spines / 2)] : [spines], bi = 0, shelf = '';
+    rows.forEach(function(nr, ri){
+      var row = '';
+      for (var j = 0; j < nr; j++, bi++) {
+        var w = (rows.length > 1 ? 2.4 : 2.8) + rnd(bi + 11) * 1.8, h = 64 + rnd(bi + 3) * 36, col = BOOK[Math.floor(rnd(bi + 29) * BOOK.length)];
+        var lean = j === nr - 1 && nr > 3 ? ' lean' : '', band = rnd(bi + 41) > .45 ? ' bkb' : '';
+        row += '<span class="bk' + lean + band + '" style="width:' + w.toFixed(2) + 'cqw;height:' + h.toFixed(0) + '%"><i class="a gy" style="--d:' + (2700 + bi * 30) + 'ms;background:' + col + '"></i></span>';
+      }
+      shelf += '<div class="shelf' + (ri ? ' mt1' : ' mt2') + (rows.length > 1 ? ' two' : '') + '">' + row + '</div>';
+    });
     cards.push({id:'tokens', theme:'black', tease:'Claude did a lot of reading this year…', html:
       ''+
       '<div class="hero mt1" style="font-size:' + fit(tot.length, 34) + ';margin-left:-.04em">' + odo(tot, 250, 1400) + '</div>' +
@@ -1261,8 +1298,8 @@ function build(d){
       (novels >= 1 ?
         '<div class="label a"' + D(2400) + '>Claude wrote <span class="num">' + compact(out) + '</span> of them, or roughly</div>' +
         '<div class="mt1 a" style="--d:2500ms;display:flex;align-items:baseline;gap:2.5cqw"><span class="hero" style="font-size:17cqw">' + cnt(novels, 'int', 2500) + '</span><span class="serif it" style="font-size:8cqw">novels</span></div>' +
-        '<div class="shelf mt2">' + shelf + '</div>' +
-        '<p class="foot mt1 a fade"' + D(3600) + '>One novel ≈ 120k tokens' + (per > 1 ? ' · each spine is ' + int(per) + ' novels' : '') + '</p>' +
+        shelf +
+        '<p class="foot mt1 a fade"' + D(3600) + '>One novel ≈ 120k tokens' + (per > 1 ? ' · each book is ' + int(per) + ' novels' : '') + '</p>' +
         '<p class="aside mt2 a"' + D(3900) + '>Not one case of writer’s block.</p>'
       : '')});
   })();
@@ -1486,6 +1523,7 @@ var STYLES = {
   ink:     {label:'Ink',     bg:'#262624', fg:'#F5F1EA', acc:'#D97757', muted:'rgba(245,241,234,.6)', rule:'rgba(245,241,234,.16)', wm:'#2F2E2B', brand:'#D97757', cell0:'rgba(245,241,234,.07)', cells:['rgba(217,119,87,.32)','rgba(217,119,87,.55)','rgba(217,119,87,.78)','#D97757']},
   clock:   {label:'Clock', bg:'#F5F1EA', fg:'#1F1E1C', acc:'#C8623D', muted:'rgba(31,30,28,.6)', rule:'rgba(31,30,28,.16)', wm:null, brand:'#D97757', kind:'clock', masthead:true},
   year:    {label:'Year', bg:'#D97757', fg:'#1F1E1C', acc:'#FAF6EF', muted:'rgba(31,30,28,.7)', rule:'rgba(31,30,28,.24)', wm:null, brand:'#1F1E1C', kind:'year', cell0:'rgba(31,30,28,.10)', cells:['rgba(31,30,28,.3)','rgba(31,30,28,.52)','rgba(31,30,28,.76)','#1F1E1C']},
+  together: {label:'Together', bg:'#141413', fg:'#F5F1EA', acc:'#D97757', muted:'rgba(245,241,234,.6)', rule:'rgba(245,241,234,.16)', wm:null, brand:'#D97757', kind:'together'},
   receipt: {label:'Receipt', bg:'#262624', fg:'#F5F1EA', acc:'#D97757', muted:'rgba(245,241,234,.6)', rule:'rgba(245,241,234,.16)', wm:null, brand:'#D97757', kind:'receipt'},
   bento:   {label:'Bento', bg:'#F5F1EA', fg:'#1F1E1C', acc:'#C8623D', muted:'rgba(31,30,28,.6)', rule:'rgba(31,30,28,.16)', wm:null, brand:'#D97757', kind:'bento', cell0:'rgba(245,241,234,.08)', cells:['rgba(217,119,87,.35)','rgba(217,119,87,.6)','rgba(217,119,87,.82)','#C8623D']}
 };
@@ -1559,7 +1597,7 @@ function drawPoster(cv, d, x, size, style){
   var fg = S.fg, acc = S.acc, muted = S.muted, wide = size === 'wide';
   c.textBaseline = 'alphabetic';
   c.fillStyle = S.bg; c.fillRect(0, 0, W, H);
-  if (!S.kind) posterWorld(c, W, H, S);
+  if (!S.kind) posterWorld(c, W, H, S, false, wide);
 
   function spacedW(text, size, sp){ c.font = '600 ' + size + 'px ' + SANS; var w = 0; for (var i = 0; i < text.length; i++) w += c.measureText(text[i]).width + sp; return w - sp; }
   /* letter-spaced caps; shrinks only if it would not fit maxW */
@@ -1621,9 +1659,10 @@ function drawPoster(cv, d, x, size, style){
   }
   function footer(){
     if (S.masthead && wide) hline(P, W - P, L.foot - 38, fg, 2);
-    c.font = '400 ' + small + 'px ' + MONO; c.fillStyle = muted; c.textAlign = 'left'; c.fillText(x.range, P, L.foot);
-    var mw = spaced(SITE, W - P, L.foot, small, muted, 'right');
-    posterBuddy(c, W - P - mw - small * .8, L.foot + 2, 2, S.bg);
+    var fs = Math.round(small * .72);
+    c.font = '400 ' + fs + 'px ' + MONO; c.fillStyle = muted; c.textAlign = 'left'; c.fillText(x.range, P, L.foot);
+    var mw = spaced(SITE, W - P, L.foot, fs, muted, 'right');
+    posterBuddy(c, W - P - mw - fs * .8, L.foot + 1, 1.4, S.bg);
   }
 
   function personality(){ if (a.title && !wide) { spaced('Personality', P, L.al, small, muted); put(String(a.title), P - 4, L.at, '400 %px ' + SERIF, L.as, W - 2*P, S.kind === 'year' ? fg : acc, 'left'); } }
@@ -1694,7 +1733,9 @@ function drawPoster(cv, d, x, size, style){
         put(t.title, x0 + pad - 2, bot, '400 %px ' + SERIF, Math.round(Math.min(hh * .3, w * .12)), textW + pad, t.ac || t.fg, 'left');
         picBox = [x0 + w * .52, y0 + pad, w * .48 - pad, hh - 2 * pad];
       } else {
-        var bs = put(t.big, x0 + pad, bot, '400 %px ' + SERIF, Math.round(Math.min(hh * (full ? .5 : .42), w * .6)), textW, t.ac || t.fg, 'left'), nw = c.measureText(t.big).width;
+        var bs0 = Math.round(Math.min(hh * (full ? .5 : .42), w * .6));
+        if (/[gjpqy,]/.test(t.big)) bot -= fitText(t.big, '400 %px ' + SERIF, bs0, textW) * .2;   /* room for descenders above the sub line */
+        var bs = put(t.big, x0 + pad, bot, '400 %px ' + SERIF, bs0, textW, t.ac || t.fg, 'left'), nw = c.measureText(t.big).width;
         if (full) picBox = [x0 + w * .52, y0 + pad, w * .48 - pad, hh - 2 * pad];
         else if (nw < (w - 2 * pad) * .55) picBox = [x0 + pad + nw + pad, top, w - 3 * pad - nw, bot - bs * .05 - top];   /* beside a short number */
         else if (t.pic === 'ring') picBox = [x0 + w * .5, y0 + pad * .7, w * .5 - pad * .7, bot - bs * .82 - y0 - pad * .7];  /* top right, beside the label */
@@ -1716,7 +1757,7 @@ function drawPoster(cv, d, x, size, style){
   var hrs24 = (d.hours && d.hours.length === 24) ? d.hours.map(N) : null;
   if (S.kind === 'clock' && hrs24 && Math.max.apply(null, hrs24) > 0) {
     var cmx = Math.max.apply(null, hrs24), pk = d.peak_hour != null ? N(d.peak_hour) : hrs24.indexOf(cmx), pl = d.peak_hour_label || hourLabel(pk), pn = peakName(pk);
-    var G = wide ? {cx:P + 250, cy:H / 2 + 22, ro:205} : {story:{cy:790, ro:360}, portrait:{cy:560, ro:250}, square:{cy:440, ro:205}}[size];
+    var G = wide ? {cx:P + 230, cy:H / 2 + 8, ro:172} : {story:{cy:790, ro:360}, portrait:{cy:560, ro:250}, square:{cy:440, ro:205}}[size];
     var cx = G.cx || W / 2, cy = G.cy, ro = G.ro, r0 = ro * .46, bw = ro * .085;
     header();
     hrs24.forEach(function(v, hh){
@@ -1771,12 +1812,12 @@ function drawPoster(cv, d, x, size, style){
       footer();
       return;
     }
-    var Y = {story:{l:310, n:600, ns:330, t:700, g:800}, portrait:{l:230, n:470, ns:270, t:550, g:610}, square:{l:190, n:380, ns:210, t:450, g:500}}[size];
+    var Y = {story:{l:310, n:600, ns:330, t:700, g:800}, portrait:{l:220, n:440, ns:250, t:510, g:556}, square:{l:200, n:420, ns:250, t:500, g:560}}[size];
     spaced(streak ? 'Longest streak' : 'Days with Claude', P, Y.l, small, muted);
     var nw = put(streak ? int(streak) : int(active), P - Y.ns * .05, Y.n, '500 %px ' + SERIF, Y.ns, W - 2*P, fg, 'left');
     put(streak ? 'days in a row' : 'days', P, Y.t, 'italic 400 %px ' + SERIF, Math.round(Y.ns * .24), W - 2*P, fg, 'left');
     var gh = halves(P, Y.g, W - 2*P, size === 'square');
-    if (size !== 'square' && active) { var fy = Y.g + gh + 40 * kk; rows([['Days you showed up', int(active), MONO]].concat(facts.filter(function(r){ return r[0] === 'Prompts'; })).slice(0, size === 'story' ? 2 : 1), P, W - P, fy, size === 'story' ? 92 : 72); }
+    if (active && size !== 'portrait') { var fy = Y.g + gh + 40 * kk; rows([['Days you showed up', int(active), MONO]].concat(facts.filter(function(r){ return r[0] === 'Prompts'; })).slice(0, size === 'story' ? 2 : 1), P, W - P, fy, size === 'story' ? 92 : size === 'square' ? 64 : 72); }
     personality();
     footer();
     return;
@@ -1815,6 +1856,48 @@ function drawPoster(cv, d, x, size, style){
       ny += gap; spaced(l2, P, ny + small, small, muted);
       ny += lab + f2 * CAP;
       c.font = '500 ' + f2 + 'px ' + SERIF; c.fillStyle = acc; c.fillText(n2, P - f2 * .045, ny);
+    }
+    footer();
+    return;
+  }
+
+  /* together: you and Clawd, mid-hug, over the hours you spent */
+  if (S.kind === 'together') {
+    header();
+    var tTop = L.hdr + (wide ? 34 : 56 * kk), tBot = L.foot - (wide ? 44 : 70 * kk), days = h / 24;
+    var tLine = ch > h && h > 0 ? 'Claude put in ' + hrs(ch) + ' hours. That’s ' + d1(ch / h) + '× you.' : d1(days) + ' full days, side by side.';
+    var HRT = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    function heart(px, py, sz){ for (var j = 0; j < 6; j++) for (var q = 0; q < 7; q++) if (HRT[j].charAt(q) === '#') c.fillRect(Math.round(px + q * sz), Math.round(py + j * sz), Math.ceil(sz), Math.ceil(sz)); }
+    function hug(x0, y0, w0, h0){
+      c.save(); c.translate(x0, y0); VIZ.hug()(c, w0, h0, 99999, w0 / 100, {fg:fg, bg:S.bg});
+      /* little hearts drifting up around the two of you */
+      var g0 = Math.max(2, Math.floor(Math.min(w0 / 44, h0 / 40))), cx0 = w0 / 2, sp = Math.min(w0 * .46, 30 * g0);
+      [[-.95, .16, .9, .9], [.9, .1, 1.1, .85], [1.0, .44, .6, .55], [-.78, .5, .65, .6], [.62, .3, .5, .45], [-.55, .06, .55, .5], [.35, .02, .7, .7], [-1.05, .34, .45, .4]].forEach(function(hp){
+        var sz = g0 * .55 * hp[2]; c.globalAlpha = hp[3]; c.fillStyle = S.bg === '#D97757' ? '#FAF6EF' : '#D97757';
+        heart(cx0 + hp[0] * sp - 3.5 * sz, h0 * hp[1], sz);
+      });
+      c.globalAlpha = 1; c.restore();
+    }
+    if (wide) {
+      var hw = Math.round((W - 2 * P) * .44);
+      hug(P - 10, tTop, hw, tBot - tTop);
+      var tx = P + hw + 36, tw = W - P - tx, ny = tTop + (tBot - tTop) * .52;
+      var tns = put(hs, tx - 6, ny, '400 %px ' + SERIF, 200, tw, fg, 'left');
+      put('hours together', tx, ny + 64, '400 %px ' + SERIF, 52, tw, fg, 'left');
+      put(tLine, tx, ny + 118, 'italic 400 %px ' + SERIF, 30, tw, muted, 'left');
+    } else {
+      var NS = {story:330, portrait:260, square:230}[size], blockH = {story:560, portrait:420, square:330}[size];
+      var hugB = tBot - blockH, hugH = hugB - tTop;
+      hug(P, tTop, W - 2 * P, hugH);
+      var ny2 = hugB + NS * .95;
+      c.font = '400 ' + NS + 'px ' + SERIF; var nW = Math.min(c.measureText(hs).width, (W - 2 * P) * .66);
+      var ns2 = put(hs, P - NS * .04, ny2, '400 %px ' + SERIF, NS, (W - 2 * P) * .66, fg, 'left');
+      c.font = '400 ' + ns2 + 'px ' + SERIF; nW = c.measureText(hs).width;
+      var ls = Math.round(ns2 * .2), lx = P + nW + ns2 * .1;
+      put('hours', lx, ny2 - ls * 1.15, '400 %px ' + SERIF, ls, W - P - lx, fg, 'left');
+      put('together', lx, ny2, '400 %px ' + SERIF, ls, W - P - lx, fg, 'left');
+      put(tLine, P, ny2 + NS * .34, 'italic 400 %px ' + SERIF, Math.round(NS * .14), W - 2 * P, muted, 'left');
+      if (size === 'story' && N(T.sessions)) spaced(int(T.sessions) + ' sessions · ' + int(T.active_days) + ' days', P, ny2 + NS * .58, Math.round(small * .9), muted, 'left', W - 2 * P);
     }
     footer();
     return;
@@ -2000,9 +2083,9 @@ function cardFrame(cv, S, x, kicker, wm){
   K.spaced('Claude Code Wrapped', P + 74, 146, 26, S.fg);
   c.font = '400 30px ' + F_MONO; c.fillStyle = S.muted; c.textAlign = 'right'; c.fillText(String(x.year), W - P, 147);
 
-  c.font = '400 28px ' + F_MONO; c.fillStyle = S.muted; c.textAlign = 'left'; c.fillText(x.range || String(x.year), P, H - 84);
-  var mw = K.spaced(SITE, W - P, H - 84, 24, S.muted, 'right');
-  posterBuddy(c, W - P - mw - 20, H - 82, 2, S.bg);
+  c.font = '400 20px ' + F_MONO; c.fillStyle = S.muted; c.textAlign = 'left'; c.fillText(x.range || String(x.year), P, H - 84);
+  var mw = K.spaced(SITE, W - P, H - 84, 17, S.muted, 'right');
+  posterBuddy(c, W - P - mw - 14, H - 83, 1.4, S.bg);
   return {c:c, K:K, W:W, H:H, P:P};
 }
 var RENDER = {
@@ -2130,8 +2213,8 @@ var RENDER = {
       K.put(s[1], X0 + CW - pad, yy + 56, '400 %px ' + F_MONO, 40, 300, ink, 'right');
     });
     c.font = '400 26px ' + F_MONO; c.fillStyle = 'rgba(31,30,28,.75)'; c.textAlign = 'left'; c.fillText(x.range || String(x.year), X0, 1292);
-    var mw = K.spaced(SITE, W - X0, 1292, 22, 'rgba(31,30,28,.75)', 'right');
-    posterBuddy(c, W - X0 - mw - 18, 1294, 2, '#D97757');
+    var mw = K.spaced(SITE, W - X0, 1292, 16, 'rgba(31,30,28,.75)', 'right');
+    posterBuddy(c, W - X0 - mw - 13, 1293, 1.4, '#D97757');
   }
 };
 function exportCard(id){
@@ -2390,13 +2473,57 @@ function mount(d){
 
 /* a setup line before the big number: shift the card's timings by TEASE, tap skips it */
 var TEASE = 1900;
-function teaseState(el, c, t){ var on = !!(c.tease && !RM && !el.classList.contains('skip') && t < cardOff() - 280); if (on !== el.classList.contains('teasing')) el.classList.toggle('teasing', on); }
+function teaseState(el, c, t){
+  var on = !!(c.tease && !RM && !el.classList.contains('skip') && t < cardOff() - 280); if (on !== el.classList.contains('teasing')) el.classList.toggle('teasing', on);
+  if (on) teaseArt(el, c.id, t);
+}
+/* Clawd under each setup line: walks in, then a little prop that fits the line */
+function teaseArt(el, id, t){
+  var cv = el.querySelector('canvas.tclawd'); if (!cv) return;
+  var r = cv.getBoundingClientRect(), dp = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(r.width * dp), H0 = Math.round(r.height * dp);
+  if (!W0 || !H0) return;
+  if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; }
+  var x = cv.getContext('2d'), th = W_THEME[((el.className.match(/\bt-([a-z]+)/) || [])[1])] || W_THEME.ink, CL = '#D97757', body = th.bg === CL ? '#1F1E1C' : CL, acc = th.bg === CL ? '#FAF6EF' : CL;
+  x.clearRect(0, 0, W0, H0);
+  var u = Math.max(2, Math.floor(H0 / 34)), base = H0 - 2 * u, gx = 0, i;
+  function R(ax, ay, aw, ah){ x.fillRect(Math.round(ax), Math.round(ay), Math.round(aw), Math.round(ah)); }
+  function grid(rows, px, py, s, col){ x.fillStyle = col; rows.forEach(function(row, j){ for (var q = 0; q < row.length; q++) if (row.charAt(q) === '#') R(px + q * s, py + j * s, s, s); }); }
+  var HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+  var k = Math.min(1, Math.max(0, (t - 150) / 800)), walking = k > 0 && k < 1, ease = 1 - Math.pow(1 - k, 2);
+  var cx = Math.round(-26 * u + ease * (26 * u + gx)), cy = base - 15 * u;
+  var pop = Math.min(1, Math.max(0, (t - 950) / 220)), bob = Math.floor(t / 300) % 2 ? -u : 0;
+  /* ground dots */
+  x.fillStyle = th.fg; x.globalAlpha = .22; for (i = 0; i * 3 * u < W0; i++) R(i * 3 * u, base + u, u, u); x.globalAlpha = 1;
+  function clawd(px, name, look, blink, py){ var fr = walking ? ClawdSprite.WALK[Math.floor(t / 90) % 4] : [name || 'idle', 0]; ClawdSprite.draw(x, fr[0], px, (py == null ? cy : py) - fr[1] * u, u, {body:body, eye:th.bg, look:look, blink:blink}); }
+  var px0 = cx + 26 * u, top = cy - 4 * u;  /* where props sit: just right of Clawd, above its head */
+  x.globalAlpha = pop;
+  if (id === 'tools') {
+    for (i = 0; i < 3; i++) { var kk = Math.min(1, Math.max(0, (t - 150 - i * 160) / 800)); var e2 = 1 - Math.pow(1 - kk, 2); x.globalAlpha = 1; ClawdSprite.draw(x, kk > 0 && kk < 1 ? ClawdSprite.WALK[Math.floor(t / 90 + i) % 4][0] : (i === 1 ? 'cheer' : 'idle'), Math.round(-26 * u + e2 * (26 * u + i * 28 * u)), cy, u, {body:body, eye:th.bg, look:1}); }
+    return;
+  }
+  if (id === 'growth') {
+    x.globalAlpha = 1; var gs = Math.max(1, Math.round(u * (.5 + .5 * Math.min(1, Math.max(0, (t - 300) / 1000)))));
+    ClawdSprite.draw(x, t > 1100 ? 'cheer' : 'idle', 2 * u, base - 15 * gs, gs, {body:body, eye:th.bg});
+    return;
+  }
+  x.globalAlpha = 1; clawd(cx, id === 'projects' || id === 'models' ? (t > 1000 ? 'cheer' : 'idle') : 'idle', 1, id === 'heat' && !walking);
+  x.globalAlpha = pop;
+  if (id === 'hours') grid(['.###.', '#...#', '...#.', '..#..', '.....', '..#..'], px0, top - 10 * u + bob, u * 1.2, th.fg);
+  else if (id === 'money') { var cyc = top - 6 * u - pop * 4 * u; x.fillStyle = acc; R(px0 + u, cyc, 5 * u, 7 * u); R(px0, cyc + u, 7 * u, 5 * u); x.fillStyle = th.bg; R(px0 + 3 * u, cyc + 2 * u, u, 3 * u); }
+  else if (id === 'tokens') { var cols = [th.fg, acc, th.fg, acc]; for (i = 0; i < 4; i++) { x.fillStyle = cols[i]; x.globalAlpha = pop * (i % 2 ? 1 : .85); R(px0 + (i % 2) * u, base - (i + 1) * 3 * u + u, 10 * u - (i % 2) * 2 * u, 2.4 * u); } }
+  else if (id === 'heat') { x.fillStyle = th.fg; [['###', '..#', '.#.', '###'], ['##', '.#', '##']].forEach(function(z, j){ x.globalAlpha = pop * (j ? .6 : 1); grid(z, px0 + j * 5 * u, top - 6 * u - j * 5 * u + bob, u, th.fg); }); }
+  else if (id === 'clock') { var sx = px0 + 6 * u, sy = top - 4 * u; x.fillStyle = acc; R(sx - 3 * u, sy - 3 * u, 6 * u, 6 * u); for (i = 0; i < 8; i++) { var an = i * Math.PI / 4 + t / 900; R(sx + Math.cos(an) * 5.5 * u - u / 2, sy + Math.sin(an) * 5.5 * u - u / 2, u, u); } }
+  else if (id === 'projects' || id === 'models') grid(HEART, px0, top - 8 * u - pop * 2 * u + bob, u, acc);
+  else if (id === 'sitting') { x.fillStyle = th.fg; for (i = 0; i < 3; i++) { x.globalAlpha = pop * (Math.floor(t / 250) % 3 >= i ? 1 : .25); R(px0 + i * 3 * u, top - 2 * u, 2 * u, 2 * u); } }
+  else if (id === 'words') { x.fillStyle = th.fg; R(px0, top - 10 * u, 16 * u, 8 * u); R(px0 + 2 * u, top - 2 * u, 2 * u, 2 * u); x.fillStyle = th.bg; for (i = 0; i < 3; i++) R(px0 + 3 * u + i * 4 * u, top - 7 * u, 2 * u, 2 * u); }
+  x.globalAlpha = 1;
+}
 function cardOff(){ var e = els[cur]; return e ? (parseFloat(e.style.getPropertyValue('--o')) || 0) : 0; }
 function applyTeases(){
   if (params.has('notease')) return;
   cards.forEach(function(c){
     if (!c.tease) return;
-    c.html = '<div class="tease" aria-hidden="true"><span>' + esc(c.tease) + '</span></div>' + c.html.replace(/--d:(\d+(?:\.\d+)?)ms/g, '--d:calc(var(--o, 0ms) + $1ms)');
+    c.html = '<div class="tease" aria-hidden="true"><span>' + esc(c.tease) + '</span><canvas class="tclawd"></canvas></div>' + c.html.replace(/--d:(\d+(?:\.\d+)?)ms/g, '--d:calc(var(--o, 0ms) + $1ms)');
     c.o0 = TEASE; c.intro = TEASE; c.dur = (c.dur || DUR) + TEASE;
     c.cues = (c.cues || []).map(function(q){ return [q[0] + TEASE, q[1]]; });
     if (c.viz) { var vf = c.viz; c.viz = function(x, w, h, t, u, th){ return vf(x, w, h, t - cardOff(), u, th); }; }
