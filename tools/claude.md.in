@@ -21,7 +21,7 @@ Never make numbers up. If you could only read part of the year, say so.
 
 1. **Year.** The current year, unless the user names another. Tell them it takes a minute while you read back through their chats.
 
-2. **Collect the chats.** Call `recent_chats` with the largest page size it allows, newest first. Then page back with its `before` parameter set to the oldest time you've seen, until you reach January 1 of the year or run out of chats. If it's still going after about 60 pages, stop and mention that the story covers the most recent part of the year. For each chat keep only:
+2. **Collect the chats.** Call `recent_chats` with the largest page size it allows, newest first. Then page back with its `before` parameter set to the oldest time you've seen, until you reach January 1 of the year or run out of chats. Keep going on your own: don't stop to ask the user whether to continue, and don't send progress updates between pages. If you truly can't page any further (a tool limit, or about 100 pages), stop and build the story from what you have, and say in one line which months it covers. For each chat keep only:
    - `title`
    - `created_at` and `updated_at` (ISO 8601, as the tool gives them)
    - `uuid` or `url` (only to drop duplicates)
