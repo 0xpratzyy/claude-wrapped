@@ -25,8 +25,8 @@ assert play.count("</head>") == 1
 open(os.path.join(site, "play.html"), "w", encoding="utf-8").write(play.replace("</head>", icons + "</head>", 1))
 
 # dist/player.js: the same player for claude.ai artifacts, served from this repo by jsDelivr
-# (cdn.jsdelivr.net/gh/0xpratzyy/claude-wrapped@<commit>/dist/player.js). A claude.ai artifact can't load
-# claudewrapped.xyz, but it can load jsDelivr. The artifact sets window.WRAPPED_LINK and this script
+# (cdn.jsdelivr.net/npm/claudewrapped@<version>/dist/player.js). A claude.ai artifact can't load
+# claudewrapped.xyz, but it can load npm packages from jsDelivr. The artifact sets window.WRAPPED_LINK and this script
 # writes the story page into the artifact. Nothing is sent anywhere: the link stays in the artifact.
 import json
 player_html = tpl.replace("/*__MUSIC__*/null", '"data:audio/mpeg;base64,' + music + '"', 1)
@@ -49,14 +49,11 @@ print(os.path.join(root, "dist", "player.js"))
 # site/claude.md: what Claude in claude.ai reads when a user pastes the link to it.
 md = open(os.path.join(root, "tools", "claude.md.in"), encoding="utf-8").read()
 link_py = open(os.path.join(scripts, "link.py"), encoding="utf-8").read().rstrip()
-# The artifact loads player.js pinned to the last commit that changed it: pinned files are cached
-# forever by jsDelivr, so artifacts keep working whatever happens on main later. Commit player.js
-# first, then run this again so claude.md points at that commit.
-import subprocess, sys
-ref = subprocess.run(["git", "log", "-1", "--format=%h", "--", "dist/player.js"], cwd=root, capture_output=True, text=True).stdout.strip() or "main"
-if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "dist/player.js"], cwd=root).returncode:
-    print("note: dist/player.js has uncommitted changes; commit it and run build_demo.py again to pin claude.md to it", file=sys.stderr)
-artifact = open(os.path.join(root, "tools", "artifact.html"), encoding="utf-8").read().rstrip().replace("{{PLAYER_REF}}", ref)
+# The artifact loads player.js from the npm package (package.json), pinned to its exact version:
+# claude.ai artifacts may load cdn.jsdelivr.net/npm/... but not jsDelivr's GitHub route, and an
+# exact version is cached forever. After changing the player: bump the version, npm publish, rebuild.
+pkg = json.load(open(os.path.join(root, "package.json"), encoding="utf-8"))
+artifact = open(os.path.join(root, "tools", "artifact.html"), encoding="utf-8").read().rstrip().replace("{{PLAYER_URL}}", "https://cdn.jsdelivr.net/npm/%s@%s/dist/player.js" % (pkg["name"], pkg["version"]))
 artifact = "\n".join("   " + l for l in artifact.splitlines())
 open(os.path.join(site, "claude.md"), "w", encoding="utf-8").write(md.replace("{{LINK_PY}}", link_py).replace("{{ARTIFACT}}", artifact))
 print(os.path.join(site, "play.html"))

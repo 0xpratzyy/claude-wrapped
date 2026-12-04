@@ -43,7 +43,9 @@ Nothing to install. In Settings → Capabilities, make sure **code execution** a
 Make my Claude Wrapped for 2026. Follow the instructions at https://claudewrapped.xyz/claude.md, using my past chats and what you remember about me.
 ```
 
-Claude reads back through your chats with its chat-history tools, adds a few lines from its memory of you, and runs a short script ([link.py](scripts/link.py)) in its sandbox. It replies with a link that opens your story at claudewrapped.xyz/play: tap through, and save a poster from the last card.
+Claude reads back through your chats with its chat-history tools, adds a few lines from its memory of you, and runs a short script ([link.py](scripts/link.py)) in its sandbox. It shows your story right in the chat as an artifact, and gives you a link that opens the same story full screen at claudewrapped.xyz/play. Tap through, and save a poster from the last card.
+
+The artifact loads the story player from the [`clawd-wrapped`](https://www.npmjs.com/package/clawd-wrapped) npm package through jsDelivr, because claude.ai artifacts can't load claudewrapped.xyz. jsDelivr only sees a request for the player file; your numbers stay in the artifact.
 
 Your numbers travel after the `#` in that link, and browsers never send that part to a server, so the site never sees them. The link carries counts per day and hour, topic names, a few memory lines and your personality: no chat text and no titles. Anyone with the link can open your story, so share the posters, not the link.
 
@@ -105,6 +107,8 @@ template/index.html   the story: one self-contained HTML file
 site/                 claudewrapped.xyz: the landing page, demo story, installer
 tools/build_demo.py   builds the demos (fictional data), site/play.html and site/claude.md
 tools/claude.md.in    the instructions Claude in claude.ai follows (becomes site/claude.md)
+tools/artifact.html   the artifact Claude makes in claude.ai; it loads dist/player.js from npm
+dist/player.js        the story player as one script (the npm package clawd-wrapped)
 tools/package.py      builds the Claude Code tarball and the claude.ai zip into dist/ and site/
 dist/                 the packaged skill the installer downloads
 ```

@@ -1,0 +1,9 @@
+{
+  "name": "clawd-wrapped",
+  "version": "1.0.0",
+  "description": "The Claude Wrapped story player, packed as one script so claude.ai artifacts can load it from jsDelivr. Unofficial fan project, not made by Anthropic.",
+  "files": ["dist/player.js"],
+  "license": "MIT",
+  "homepage": "https://claudewrapped.xyz",
+  "repository": {"type": "git", "url": "git+https://github.com/0xpratzyy/claude-wrapped.git"}
+}

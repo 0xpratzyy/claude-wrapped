@@ -58,7 +58,7 @@ Never make numbers up. If you could only read part of the year, say so.
    <body style="margin:0;background:#262624;color:#F5F1EA;font:15px -apple-system,system-ui,sans-serif">
    <p id="wait" style="padding:24px">Opening your Claude Wrapped...</p>
    <script>window.WRAPPED_LINK = "PASTE_THE_LINK_HERE";</script>
-   <script src="https://cdn.jsdelivr.net/gh/0xpratzyy/claude-wrapped@58d7167/dist/player.js" onerror="document.getElementById('wait').innerHTML='Couldn&rsquo;t load the player. <a style=&quot;color:#E08A6B&quot; target=&quot;_blank&quot; href=&quot;'+window.WRAPPED_LINK+'&quot;>Open your Wrapped</a> instead.'"></script>
+   <script src="https://cdn.jsdelivr.net/npm/clawd-wrapped@1.0.0/dist/player.js" onerror="document.getElementById('wait').innerHTML='Couldn&rsquo;t load the player. <a style=&quot;color:#E08A6B&quot; target=&quot;_blank&quot; href=&quot;'+window.WRAPPED_LINK+'&quot;>Open your Wrapped</a> instead.'"></script>
    </body></html>
    ```
 
