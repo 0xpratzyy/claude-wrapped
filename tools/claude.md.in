@@ -56,10 +56,10 @@ Never make numbers up. If you could only read part of the year, say so.
 {{ARTIFACT}}
    ```
 
-10. **Reply.** Keep it short:
+10. **Reply.** Keep it short, and make the artifact the star:
    - A teaser: number of chats, longest streak, peak hour, and their personality.
-   - Point them to the artifact: tap through the cards; the last card makes posters to save and share.
-   - The link as a clickable markdown link, like `[Open my Claude Wrapped](<the link>)`, for the full-screen version with music, or if the artifact doesn't load. Copy it exactly and in full: a single wrong or missing character breaks it.
+   - Point them to the artifact above: tap through the cards; the last card makes posters to save and share.
+   - One small line with the link as a markdown link, like `[Open full screen](<the link>)`, for music and a bigger view. Copy the link exactly and in full inside the markdown, but don't paste the raw link anywhere else: no code block, no bare URL.
    - One line: share the posters, not the link.
 
 ## link.py
