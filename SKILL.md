@@ -29,12 +29,17 @@ Nothing leaves the machine: the extractor reads local files and the page is one 
    ```
 5. Open it: in the Claude desktop app, show it in the browser pane; otherwise run `open` on the file.
 6. In chat, give a short teaser of three headline numbers (hours together, API-price value and multiplier, archetype) and say the page has a Save image button for the share card.
+7. Then ask once: "Want every card saved as an image in your Downloads, ready to share?" If they say yes:
+   ```bash
+   python3 "<skill-dir>/scripts/cards.py" "<out-dir>/claude-wrapped-<YEAR>.html" --out ~/Downloads/claude-wrapped-<YEAR>
+   ```
+   It draws each card's last frame as a PNG (1080 x 1920, the personality card 1080 x 1350) on this machine. It uses a hidden Chrome, Edge or Chromium if one is installed; otherwise a tab opens in the default browser for a few seconds, and the user can close it once it says the cards are saved. Tell them the folder and the number of cards. If it fails, the download button under each card saves it one at a time.
 
 Notes:
 - **API cost** is what the tokens would cost at API list prices (the `PRICES` table in `extract.py`, as of 2026-11), counting cache writes at the 5-minute rate. It is an equivalent, not a bill.
 - **Hours together** counts sittings built from the user's own prompts, so background agents and loops don't inflate it. **Claude hours** adds up Claude's working time across parallel sessions.
 - Sessions running in temp folders (SDK or subprocess runs) are skipped. Throwaway desktop sessions are grouped as "Scratch".
-- The story cards show real prompt text (first, latest, longest-sitting prompts). The share image shows only numbers, the top project name, the favourite model and the archetype: mention that before the user posts it if the project name is private.
+- The story cards show real prompt text (first, latest, longest-sitting prompts) and project names, and so do the saved card images: mention that when you save them. The share image shows only numbers, the top project name, the favourite model and the archetype: mention that before the user posts it if the project name is private.
 - If no sessions are found for the year, say so and offer the previous year.
 
 ## In claude.ai

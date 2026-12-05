@@ -2389,6 +2389,52 @@ function recordCard(done){
   }
   setTimeout(grab, 60);
 }
+/* ?export=cards&t=<token>: scripts/cards.py serves this page from 127.0.0.1 and asks for every card as a PNG.
+   The page draws each card's last frame and posts it back to that same local server, which writes it to disk.
+   Only in this mode, and only to the 127.0.0.1 address that served the page: nothing leaves the machine. */
+function exportAll(){
+  var tok = params.get('t') || '', i = 0, sent = 0;
+  if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1' || !/^[A-Za-z0-9]{16,}$/.test(tok)) return;
+  var note = document.createElement('div');
+  note.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#1F1E1C;color:#FAF6EF;font:500 16px/1.5 -apple-system,system-ui,sans-serif';
+  document.body.appendChild(note);
+  function say(t){ note.textContent = t; }
+  function post(path, body){ return fetch(location.origin + path + (path.indexOf('?') < 0 ? '?' : '&') + 't=' + tok, {method:'POST', body:body}); }
+  autoplay = false; say('Saving your cards\u2026');
+  /* every card at 9:16, so the PNGs come out 1080 x 1920 whatever the window */
+  [['width', '405px'], ['height', '720px'], ['min-width', '405px'], ['min-height', '720px'], ['max-width', '405px'], ['max-height', '720px'], ['flex', 'none'], ['aspect-ratio', 'auto']].forEach(function(p){ stage.style.setProperty(p[0], p[1], 'important'); });
+  window.dispatchEvent(new Event('resize'));
+  function nextCard(){
+    if (i >= cards.length) { post('/done', String(sent)).then(function(){ say('Saved ' + sent + ' cards. You can close this tab.'); }, function(){ say('Couldn\u2019t reach Claude Code. Close this tab and try again.'); }); return; }
+    var idx = i++, c = cards[idx], el = els[idx], T = (c.dur || DUR) + 1500, t;
+    say('Saving your cards\u2026 ' + (idx + 1) + ' / ' + cards.length);
+    go(idx); paused = true;
+    var anims = el.getAnimations({subtree:true}); anims.forEach(function(a){ a.pause(); });
+    for (t = 0; t <= T; t += 100) {
+      elapsed = t;
+      if (c.tick) c.tick(el, t);
+      teaseState(el, c, t);
+      counters.forEach(function(o){ var p = (t - o.delay) / o.dur; if (p >= 0) o.el.textContent = p >= 1 ? o.f(o.to) : o.f(o.to * (1 - Math.pow(2, -10 * p))); });
+      anims.forEach(function(a){ try { a.currentTime = t; } catch (e) {} });
+      if (viz && t < 8500) drawViz(t);
+      stepWorld(t ? 100 : 0); stepFx(t ? .1 : 0);
+    }
+    var tag = c.id === 'summary' ? posterSize + '-' + posterStyle : c.id === 'arch' ? 'personality-card' : c.id;
+    var name = String(idx + 1).padStart(2, '0') + '-' + tag + '.png';
+    function keep(cv){
+      if (!cv) return setTimeout(nextCard, 0);
+      try {
+        cv.toBlob(function(b){
+          if (!b) return setTimeout(nextCard, 0);
+          post('/card?name=' + encodeURIComponent(name), b).then(function(){ sent++; }, function(){}).then(function(){ setTimeout(nextCard, 0); });
+        }, 'image/png');
+      } catch (e) { setTimeout(nextCard, 0); }
+    }
+    if (c.id === 'summary' || c.id === 'arch') keep(exportCard(c.id));
+    else snapCard(function(cv){ keep(cv || exportCard(c.id)); });
+  }
+  nextCard();
+}
 function shareCanvas(cv, name, text){
   if (!cv) return;
   cv.toBlob(function(b){
@@ -2519,6 +2565,7 @@ function mount(d){
   [['pprev', -1], ['pnext', 1]].forEach(function(pr){ var b = $('#' + pr[0]); if (b) b.addEventListener('click', function(e){ e.stopPropagation(); carStep(pr[1]); }); });
   var start = parseInt(params.get('card'), 10);
   go(isFinite(start) ? Math.max(0, Math.min(cards.length - 1, start)) : 0);
+  if (params.get('export') === 'cards') setTimeout(exportAll, 300);
 }
 
 /* a setup line before the big number: shift the card's timings by TEASE, tap skips it */

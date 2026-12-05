@@ -23,7 +23,7 @@ Then open Claude Code and type:
 /wrapped
 ```
 
-Claude asks what plan you're on (for the "worth at API prices" card), reads your logs, builds the story and opens it. It takes about 30 seconds for a few thousand sessions.
+Claude asks what plan you're on (for the "worth at API prices" card), reads your logs, builds the story and opens it. It takes about 30 seconds for a few thousand sessions. Then it offers to save every card as an image in your Downloads, ready to share.
 
 The installer only downloads the skill and puts it in `~/.claude/skills/wrapped`. [Read it first](site/install.sh) if you like; it's short.
 
@@ -69,6 +69,8 @@ python3 scripts/build.py wrapped.json claude-wrapped-2026.html
 open claude-wrapped-2026.html
 ```
 
+To save every card as a PNG for sharing: `python3 scripts/cards.py claude-wrapped-2026.html` (writes to `~/Downloads/claude-wrapped-2026`). It draws them in a hidden Chrome, Edge or Chromium, or in a browser tab if none is installed, all on your machine.
+
 | Option | What it does |
 |---|---|
 | `--year` | Year to wrap. Defaults to this year. |
@@ -107,6 +109,7 @@ scripts/extract.py    reads ~/.claude/projects, writes the stats JSON
 scripts/chats.py      turns a claude.ai chat list into the same stats JSON
 scripts/link.py       packs a claude.ai chat list into a claudewrapped.xyz/play link
 scripts/build.py      puts the stats into the story template
+scripts/cards.py      saves every card of a built page as a PNG (a local browser draws them)
 template/index.html   the story: one self-contained HTML file
 site/                 claudewrapped.xyz: the landing page, demo story, installer
 tools/build_demo.py   builds the demos (fictional data), site/play.html and site/claude.md
