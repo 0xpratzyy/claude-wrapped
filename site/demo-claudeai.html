@@ -2443,7 +2443,7 @@ function mount(d){
     snapCard(function(cv){ cb(cv || exportCard(id), name); });
   }
   var pending = null;
-  function shot(cb){ if (!pending) { pending = []; curShot(function(cv, name){ var q = pending; pending = null; q.forEach(function(f){ f(cv, name); }); }); } pending.push(cb); }
+  function shot(cb){ if (pending) { pending.push(cb); return; } pending = [cb]; curShot(function(cv, name){ var q = pending; pending = null; q.forEach(function(f){ f(cv, name); }); }); }
   $('#shareOut').addEventListener('pointerdown', function(){ shot(function(){}); });
   $('#shareOut').addEventListener('click', function(e){ e.stopPropagation(); shot(function(cv, name){ shareCanvas(cv, name, shareCaption()); }); });
   $('#videoOut').addEventListener('click', function(e){
